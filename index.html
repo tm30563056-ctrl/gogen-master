@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -356,4 +355,2440 @@
 
           <button type="button" onclick="speakWord(currentFeedbackExample)" class="w-full text-left bg-amber-50/80 hover:bg-amber-100/70 active:scale-[0.99] border border-amber-200/80 rounded-xl p-3.5 transition group">
             <div class="flex items-center justify-between mb-1">
-              <span class="text-[11px] font-extrabold text-amber-800">💬 例文
+              <span class="text-[11px] font-extrabold text-amber-800">💬 例文（タップで読み上げ）</span>
+              <span class="text-sm group-hover:scale-110 transition">🔊</span>
+            </div>
+            <div id="fb-ex-en" class="text-sm font-bold text-slate-900 leading-snug"></div>
+            <div id="fb-ex-ja" class="text-xs text-slate-600 mt-1"></div>
+          </button>
+        </div>
+
+        <!-- 不正解時のみ：「あなたが選んだ単語」比較ボックス -->
+        <div id="fb-wrong-choice-box" class="hidden bg-rose-50/70 border border-rose-200 rounded-2xl p-4 shadow-sm space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-extrabold text-rose-700 mb-1">💡 あなたが選んだ単語</div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="fb-chosen-word" class="text-lg font-extrabold text-slate-900"></span>
+                <span id="fb-chosen-pos" class="hidden text-[10px] font-extrabold bg-white text-sky-700 border border-sky-200 px-1.5 py-0.5 rounded-md"></span>
+                <span id="fb-chosen-meaning" class="text-xs font-bold text-rose-800"></span>
+              </div>
+              <div id="fb-chosen-forms" class="hidden text-[11px] font-bold text-violet-700 mt-1"></div>
+            </div>
+            <button type="button" onclick="speakWord(currentChosenWord)" class="p-2.5 rounded-xl bg-white hover:bg-rose-100 text-rose-700 border border-rose-200 active:scale-90 transition shrink-0" aria-label="選んだ単語を発音">🔊</button>
+          </div>
+          <div id="fb-chosen-etymology" class="text-xs text-slate-700 leading-relaxed bg-white/80 rounded-xl p-2.5 border border-rose-100"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 結果画面 ==================== -->
+    <section id="view-result" class="hidden space-y-5 animate-fade-in py-2">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 text-center shadow-sm space-y-4">
+        <div class="text-4xl">🎉</div>
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">演習おつかれさまでした！</h2>
+          <p id="res-subtitle" class="text-xs text-slate-500 mt-1">20問のセットが完了しました</p>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 pt-1">
+          <div class="bg-teal-50 border border-teal-100 rounded-xl p-3">
+            <div class="text-[11px] font-bold text-teal-700">初回正答率</div>
+            <div id="res-rate" class="text-2xl font-extrabold text-teal-800 mt-0.5">0%</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
+            <div class="text-[11px] font-bold text-emerald-700">初回正解</div>
+            <div id="res-correct" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-100 rounded-xl p-3">
+            <div class="text-[11px] font-bold text-rose-700">間違えた数</div>
+            <div id="res-wrong" class="text-2xl font-extrabold text-rose-600 mt-0.5">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="res-wrong-section" class="hidden space-y-2.5">
+        <h3 class="text-xs font-extrabold text-slate-500 px-1">間違えた単語一覧（復習スケジュール設定済）</h3>
+        <div id="res-wrong-list" class="space-y-2"></div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button type="button" onclick="startQuiz()" class="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white font-extrabold py-4 rounded-2xl shadow-sm transition">
+          もう1セット演習する
+        </button>
+        <button type="button" onclick="showView('home')" class="w-full bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 border border-slate-200 font-bold py-4 rounded-2xl shadow-sm transition">
+          ホームに戻る
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 単語帳・復習予定画面 ==================== -->
+    <section id="view-list" class="hidden space-y-3 animate-fade-in">
+      <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
+        <div class="relative">
+          <input id="list-search" type="search" oninput="resetAndRenderList()" placeholder="英単語・意味・語源で検索..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 focus:outline-none focus:border-teal-500">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+        <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
+          <button type="button" id="lstat-all" onclick="setListStatus('all')" class="py-2 rounded-lg transition">すべて</button>
+          <button type="button" id="lstat-due" onclick="setListStatus('due')" class="py-2 rounded-lg transition">復習待ち</button>
+          <button type="button" id="lstat-mastered" onclick="setListStatus('mastered')" class="py-2 rounded-lg transition">定着中</button>
+          <button type="button" id="lstat-unseen" onclick="setListStatus('unseen')" class="py-2 rounded-lg transition">未学習</button>
+        </div>
+        <select id="list-root-filter" onchange="resetAndRenderList()" class="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-700 focus:outline-none focus:border-teal-500">
+          <option value="all">語幹: すべて</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-between px-1 text-xs text-slate-500 font-bold">
+        <span id="list-count-label">0語</span>
+        <span class="text-[11px] font-normal">🔊をタップで発音</span>
+      </div>
+
+      <div id="list-container" class="space-y-2.5"></div>
+      <button id="btn-list-more" type="button" onclick="loadMoreList()" class="hidden w-full py-3 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-teal-700 hover:bg-teal-50 transition shadow-sm">
+        さらに表示する
+      </button>
+    </section>
+
+    <!-- ==================== 5. 単語・語幹を追加画面 ==================== -->
+    <section id="view-add" class="hidden space-y-4 animate-fade-in">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <h2 class="text-base font-extrabold text-slate-800 border-b border-slate-100 pb-2.5">➕ 新しい単語を登録</h2>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">英単語 <span class="text-rose-500">*</span></label>
+            <input id="add-word" type="text" placeholder="例: predict" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-teal-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">日本語の意味 <span class="text-rose-500">*</span></label>
+            <input id="add-meaning" type="text" placeholder="例: 予測する・予言する" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-teal-500">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">品詞（他動詞・自動詞など）</label>
+              <input id="add-pos" type="text" placeholder="例: 他動詞 / 名詞" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-teal-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">特殊変化形（不規則変化など）</label>
+              <input id="add-forms" type="text" placeholder="例: find - found - found" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-teal-500">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">語幹グループ <span class="text-rose-500">*</span></label>
+            <select id="add-root-select" onchange="toggleNewRootFields()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-teal-500"></select>
+          </div>
+          <div id="new-root-fields" class="hidden bg-teal-50/70 border border-teal-200 rounded-xl p-3 space-y-2.5">
+            <div class="text-xs font-bold text-teal-800">🌱 新しい語幹グループを作成</div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">語幹スペル</label>
+              <input id="add-new-root-spell" type="text" placeholder="例: dict" class="w-full text-sm bg-white border border-teal-200 rounded-lg px-3 py-2">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">語幹の意味（絵文字付き推奨）</label>
+              <input id="add-new-root-meaning" type="text" placeholder="例: 言う・宣言する 🗣️" class="w-full text-sm bg-white border border-teal-200 rounded-lg px-3 py-2">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">語源分解・コアイメージ <span class="text-rose-500">*</span></label>
+            <input id="add-etymology" type="text" placeholder="例: pre-(前に) + dict(言う) → 起きる前に言う" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-teal-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">英語例文</label>
+            <input id="add-ex-en" type="text" placeholder="例: It is hard to predict the weather." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-teal-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">例文の日本語訳</label>
+            <input id="add-ex-ja" type="text" placeholder="例: 天気を予測するのは難しいです。" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-teal-500">
+          </div>
+        </div>
+
+        <button type="button" onclick="saveNewWord()" class="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white font-extrabold py-3.5 rounded-xl shadow-sm transition">
+          単語を登録する
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 設定・シート連動・バックアップ画面 ==================== -->
+    <section id="view-backup" class="hidden space-y-4 animate-fade-in">
+
+      <!-- Googleスプレッドシート連動（単語リスト管理） -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3.5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <h2 class="text-base font-extrabold text-slate-800">📊 スプレッドシート連動（単語帳）</h2>
+          <span id="sheet-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">未設定</span>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Googleスプレッドシートを「ウェブに公開（CSV）」したURLを登録すると、シートで単語を追加・修正するだけでアプリに自動反映されます。
+        </p>
+
+        <div class="space-y-2">
+          <label for="sheet-csv-url" class="block text-xs font-bold text-slate-700">スプレッドシートの公開CSV URL</label>
+          <input id="sheet-csv-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" class="w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-teal-500">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="saveAndSyncSheet()" class="py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white text-xs font-extrabold shadow-sm transition">
+              🔄 保存して今すぐ同期
+            </button>
+            <button type="button" onclick="clearSheetSync()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              連動を解除（内蔵へ）
+            </button>
+          </div>
+        </div>
+
+        <div id="sheet-sync-status" class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 leading-relaxed">
+          現在：内蔵マスターデータを使用中
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <div class="text-xs font-bold text-slate-700">初回セットアップ用：今の全単語をCSV出力</div>
+          <button type="button" onclick="downloadSheetTemplateCsv()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold transition">
+            📥 全単語をスプレッドシート用 .csv でダウンロード
+          </button>
+          <div class="text-[11px] text-slate-500 leading-relaxed">
+            このCSVをGoogleスプレッドシートで「ファイル → インポート」すれば、全544語の単語帳シートが一瞬で作れます。
+          </div>
+        </div>
+      </div>
+
+      <!-- 音声読み上げ設定 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3.5">
+        <h2 class="text-base font-extrabold text-slate-800 border-b border-slate-100 pb-2">🔊 音声読み上げ設定</h2>
+        <div class="space-y-2">
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+            <input type="radio" name="tts-engine" value="browser" onchange="onTtsSettingChange()" class="mt-1 accent-teal-600">
+            <div>
+              <div class="text-sm font-bold text-slate-800">案A：標準音声（Web Speech API）<span class="ml-1.5 text-[10px] bg-teal-100 text-teal-800 px-1.5 py-0.5 rounded font-bold">おすすめ</span></div>
+              <div class="text-xs text-slate-500 mt-0.5">完全無料・待ち時間ゼロ・オフラインでも動作（Chrome/Android標準の英語音声）</div>
+            </div>
+          </label>
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+            <input type="radio" name="tts-engine" value="gemini" onchange="onTtsSettingChange()" class="mt-1 accent-teal-600">
+            <div>
+              <div class="text-sm font-bold text-slate-800">案B：Gemini TTS（高音質AI音声）</div>
+              <div class="text-xs text-slate-500 mt-0.5">ご自身のGemini APIキーを入力して利用（通信エラー時は自動で案Aへフォールバック）</div>
+            </div>
+          </label>
+        </div>
+
+        <div id="tts-browser-opts" class="bg-slate-50 rounded-xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+            <span>読み上げ速度</span>
+            <span id="tts-rate-label">0.95x</span>
+          </div>
+          <input id="tts-rate" type="range" min="0.7" max="1.25" step="0.05" value="0.95" oninput="onTtsSettingChange()" class="w-full accent-teal-600">
+        </div>
+
+        <div id="tts-gemini-opts" class="hidden bg-indigo-50/70 border border-indigo-100 rounded-xl p-3 space-y-2.5">
+          <div>
+            <label class="block text-xs font-bold text-indigo-900 mb-1">Gemini APIキー（端末内のみ保存）</label>
+            <input id="tts-api-key" type="password" placeholder="AIza..." onchange="onTtsSettingChange()" class="w-full text-xs font-mono bg-white border border-indigo-200 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-indigo-900 mb-1">AIボイス</label>
+            <select id="tts-gemini-voice" onchange="onTtsSettingChange()" class="w-full text-xs font-bold bg-white border border-indigo-200 rounded-lg px-3 py-2">
+              <option value="Kore">Kore（自然な女性声）</option>
+              <option value="Puck">Puck（明瞭な男性声）</option>
+              <option value="Aoede">Aoede（落ち着いた女性声）</option>
+              <option value="Fenrir">Fenrir（力強い男性声）</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" onclick="speakWord('Practice makes perfect. You are doing great!')" class="w-full py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-extrabold border border-teal-200 transition">
+          🔊 テスト再生してみる
+        </button>
+        <div id="tts-diag" class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 leading-relaxed"></div>
+      </div>
+
+      <!-- バックアップ・復元 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <h2 class="text-base font-extrabold text-slate-800 border-b border-slate-100 pb-2">💾 学習履歴のバックアップ ＆ 復元</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          学習履歴と追加した単語・語幹はブラウザの localStorage に自動保存されます。引き継ぎ・移行時はここからコピーやファイル保存ができます。
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="copyBackupJson()" class="py-3 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white text-xs font-extrabold shadow-sm transition">
+            📋 ワンタップコピー
+          </button>
+          <button type="button" onclick="downloadBackupJson()" class="py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-95 text-white text-xs font-extrabold shadow-sm transition">
+            📥 .jsonダウンロード
+          </button>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 space-y-2.5">
+          <div class="text-xs font-bold text-slate-700">📂 ファイルから復元</div>
+          <label class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-dashed border-teal-300 bg-teal-50/40 hover:bg-teal-50 text-teal-800 text-xs font-bold cursor-pointer transition">
+            <span>.json バックアップファイルを選ぶ</span>
+            <input id="restore-file-input" type="file" accept=".json,application/json,.txt" onchange="restoreFromFile(event)" class="hidden">
+          </label>
+        </div>
+
+        <div class="space-y-2">
+          <label for="restore-textarea" class="block text-xs font-bold text-slate-700">📝 貼り付けて復元</label>
+          <textarea id="restore-textarea" rows="4" placeholder="ここにコピーしたJSONデータを貼り付けてください" class="w-full text-[11px] font-mono bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-teal-500"></textarea>
+          <button type="button" onclick="restoreFromText()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-extrabold shadow-sm transition">
+            貼り付けたデータから復元する
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <button type="button" onclick="openResetModal()" class="w-full py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition">
+            学習履歴をリセットする
+          </button>
+        </div>
+      </div>
+
+      <!-- SRSルール説明 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm text-xs text-slate-600 space-y-1.5">
+        <div class="font-extrabold text-slate-800 mb-1">📅 間隔反復（SRS）の復習ルール</div>
+        <p>・初見で一発正解 → <b>30日後 → 90日後 → 180日後</b></p>
+        <p>・不正解 → 同じセット内の<b>3問後に「🔥 すかさず復習」</b>として再出題</p>
+        <p>・再出題で正解 → <b>翌日（1日後）→ 7日後 → 30日後 → 90日後 → 180日後</b></p>
+        <p class="text-[11px] text-teal-700 pt-1">※ 30日以降（30日・90日・180日）は、復習が同じ日に集中しないよう<b>前後2〜3日の幅で自動分散</b>します。</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- クイズ下部固定バー（片手操作用） -->
+  <div id="quiz-footer" class="hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+    <div class="max-w-xl mx-auto">
+      <button id="btn-next-q" type="button" onclick="nextQuestion()" class="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white font-extrabold py-4 rounded-2xl shadow-md flex items-center justify-center gap-2 text-base transition">
+        <span id="btn-next-label">次の問題へ</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+      </button>
+    </div>
+  </div>
+
+<script>
+// =========================================================================
+// 1. 初期マスターデータ（90語幹グループ・全544語・接辞の意味完全補完版）
+// =========================================================================
+const DEFAULT_ROOTS = [
+  ["ster","ster / star","硬直する・固定する 🗿"],["per","per / fear","試みる・危険を冒す ⚠️"],
+  ["awe","awe","畏敬の念 😲"],["ful","-ful","〜で満ちた ✨"],
+  ["sect","sect / cis","切る ✂️"],["sta","sta / sist / rest","立つ・留まる 🧍"],
+  ["situ","situ / loc","位置させる・場所 📍"],["cred","cred","信じる 🤯"],
+  ["spond","spond","約束する・応える 🗣️"],["divid","divid / vid / vis","分ける・見る ✂️"],
+  ["noc","noc","害する 🛡️"],["poss","poss / pot","力がある 💪"],
+  ["fac","fac / fect / fic","作る・なす 🛠️"],["fin","fin / term","境界・終わり 🏁"],
+  ["merc","merc","取引・商業 💰"],["rupt","rupt","壊す・砕く 💥"],
+  ["sent","sent / ess","存在する・感じる ✨"],["nat","nat / gen","生まれる・国 🌍"],
+  ["preci","preci / pret","価格・価値 💎"],["press","press","押す 👆"],
+  ["tend","tend / tens","伸ばす 🏹"],["plane","plane / plain","平らな 📄"],
+  ["plore","plore","叫ぶ・探す 🔦"],["solv","solv / solut","解く・緩める 💡"],
+  ["opt","opt","選択する 🎯"],["cre","cre / crease","生み出す・育つ 🌱"],
+  ["duc","duc / duct","導く 🧭"],["act","act / ag","行う・動かす 🎬"],
+  ["orig","orig","始まり・根源 🌅"],["base","base","基礎・土台 🧱"],
+  ["ous","-ous","〜な性質の ✨"],["ical","-ical / -al","〜の・〜に関する 🏷️"],
+  ["ly","-ly","〜な方法で・程度 💫"],["cept","cept / cip / cup","つかむ ✊"],
+  ["fid","fid","信じる 🤝"],["fort","fort / forc","強い 💪"],
+  ["clud","clud / clus","閉じる 🔒"],["cern","cern / cert","ふるいにかける 🔍"],
+  ["ten","ten / tent / tain","保つ・つかむ 🤲"],["neg","neg / no","否定する 🚫"],
+  ["sider","sider","星 ⭐"],["center","center","中心 🎯"],
+  ["nect","nect / lig","結ぶ・つなぐ 🔗"],["cuss","cuss","揺さぶる・打ち砕く 💬"],
+  ["mit","mit / miss","送る・放つ 📨"],["fer","fer / port","運ぶ 🚚"],
+  ["ven","ven / vent","来る 🚶"],["spect","spect / spic","見る 👀"],
+  ["plic","plic / ply","折る・重ねる 📄"],["pos","pos / pon","置く 📌"],
+  ["tract","tract / draw","引く 🧲"],["sum","sum / empt","取る・買う 🛒"],
+  ["scrib","scrib / script","書く ✍️"],["pend","pend / pens","量る・ぶら下げる ⚖️"],
+  ["part","part","分ける・部分 🧩"],["mem","mem / ment","記憶・心 🧠"],
+  ["val","val / vail","価値がある・強い 💎"],["prob","prob / prov","試す・証明する ✅"],
+  ["ject","ject","投げる 🎯"],["cur","cur / cour","走る・流れる 🏃"],
+  ["mov","mov / mot","動く 🚀"],["grat","grat / grac","感謝・喜ばせる 🙏"],
+  ["par","par / pair","準備する・等しい ⚖️"],["tect","tect","覆う・守る 🛡️"],
+  ["serv","serv","守る・保つ 🏛️"],["ced","ced / ceed","進む・行く ➡️"],
+  ["fus","fus / found","注ぐ・溶かす 💧"],["hab","hab / hib","持つ 🤲"],
+  ["reg","reg / rul","まっすぐにする・支配する 👑"],["vert","vert / vers","回す・向ける 🔄"],
+  ["ple","ple / pli","満たす 🫧"],["cad","cad / cas","落ちる・起こる 🍂"],
+  ["cap","cap / chief","頭・つかむ 👤"],["leg","leg / lect","集める・選ぶ 📚"],
+  ["terr","terr / horr","震える・恐れる 😱"],["bar","bar / barr","棒・障害物 🚧"],
+  ["person","person / cit","人・市民 👤"],["real","real / rat","実物・確かさ 💎"],
+  ["know","gno / know","知る 💡"],["med","med / mod","量る・考える 🧘"],
+  ["form","form / fig","形作る 🎨"],["vac","vac / void","空っぽの 🕳️"],
+  ["struct","struct","建てる・積み上げる 🏗️"],["quir","quir / quest","求める・尋ねる 🔍"],
+  ["some","some / any","ある〜・どんな〜 📦"],["ger_act","古英語（動作）","日常の基本動作 🏃"],
+  ["ger_feel","古英語（感覚・心）","感情・思考・状態 💭"],["ger_life","古英語（生活・自然）","自然・生き物・暮らし 🌿"],
+  ["ger_time","古英語（時間・位置）","時間・空間・程度 ⏳"],["loan","外来・専門語源","食・文化・専門用語 🌍"]
+].map(([id, spell, meaning]) => ({ id, spell, meaning }));
+
+const RAW_WORDS = [
+  ["absolutely","solv","絶対に・まったく","ab-(離れて) + solut(解く) + -ly(〜な方法で) → 制限から完全に解き放たれて","You are absolutely right.","あなたはまったく正しいです。"],
+  ["accept","cept","受け入れる・承諾する","ac-(〜へ) + cept(つかむ) → 自分の方へつかみ取る","We accept credit cards here.","こちらではクレジットカードが使えます。"],
+  ["acceptable","cept","受け入れられる・妥当な","accept(受け入れる) + -able(〜できる) → 納得して受け入れられる","Is this time acceptable for you?","このお時間でよろしいでしょうか？"],
+  ["accidentally","cad","偶然に・うっかり","ac-(〜へ) + cid(落ちる) + -ent(〜な状態) + -al(〜の) + -ly(〜な方法で) → 思いがけず降りかかって","I accidentally left my bag.","うっかりバッグを置き忘れました。"],
+  ["accord","ger_feel","一致・協定・調和する","ac-(〜へ) + cor(心) → 心が一つに向かって一致する","Both sides reached an accord.","双方は合意に達しました。"],
+  ["accounting","cur","会計・経理","ac-(〜へ) + count(数える) + -ing(〜すること) → お金の流れを数え記録すること","She works in the accounting team.","彼女は経理チームで働いています。"],
+  ["acknowledge","know","認める・感謝を表す","ac-(〜へ) + knowledge(知識) → 事実として知識に取り込む","He acknowledged his mistake.","彼は自分のミスを認めました。"],
+  ["act","act","行動する・演じる・行為","act(行う・動かす) → 実際に体を動かして何かを行う","We need to act quickly.","私たちは素早く行動する必要があります。"],
+  ["activity","act","活動・アクティビティ","act(行う) + -ive(〜な性質) + -ity(状態・こと) → 活発に動くこと・活動","Walking is a good daily activity.","散歩は良い日課の活動です。"],
+  ["add","pos","加える・足す","ad-(〜へ) + d(置く/与える) → すでにあるものに付け置く","Please add some sugar to my tea.","紅茶に砂糖を少し入れてください。"],
+  ["administrative","person","行政の・管理の","ad-(〜へ) + ministr(仕える・管理する) + -ative(〜な性質の) → 公務や管理を行う","He handles administrative work.","彼は行政・事務手続きを担当しています。"],
+  ["admit","mit","認める・入場を許す","ad-(〜へ) + mit(送る) → 中へ送り入れる→事実を受け入れる","I admit that I was wrong.","私が間違っていたと認めます。"],
+  ["adorable","grat","愛らしい・とても可愛い","ad-(〜へ) + or(祈る・崇める) + -able(〜できる) → 思わず愛でたくなるほど可愛い","Your puppy is so adorable!","あなたの子犬はとても可愛いですね！"],
+  ["affect","fac","〜に影響を与える","af-(〜へ) + fect(作る・なす) → 相手に対して何か作用を起こす","Heavy rain will affect the traffic.","大雨が交通に影響を与えるでしょう。"],
+  ["afford","fort","〜する余裕がある","af-(前へ) + forth(進む) → 経済的・時間的に前へ進める力がある","I can't afford a new car now.","今は新車を買う余裕がありません。"],
+  ["afraid","terr","恐れて・心配して","af-(外へ) + frid(平和) → 平和な心が乱されて怯えている","I'm afraid we are late.","残念ながら私たちは遅れています。"],
+  ["ahead","cap","前方に・先に","a-(〜に) + head(頭) → 頭が向いている先・前方へ","Go straight ahead for two blocks.","2ブロックまっすぐ進んでください。"],
+  ["alcohol","loan","アルコール・酒類","アラビア語 al-kuhl(細かい粉→精製したエッセンス) → 蒸留した酒成分","I don't drink alcohol before work.","仕事の前はお酒を飲みません。"],
+  ["alcoholic","loan","アルコールの・酒の","alcohol(アルコール) + -ic(〜の) → アルコールを含んだ","Do you want an alcoholic drink?","アルコール飲料はいかがですか？"],
+  ["alive","ger_life","生きている・活気がある","a-(〜の状態で) + life(命) → 命がある状態","The city feels alive at night.","この街は夜になると活気づきます。"],
+  ["alone","ger_time","一人で・孤独な","all(すべて) + one(一つ) → 完全に一人きりの状態","I like spending time alone.","一人で時間を過ごすのが好きです。"],
+  ["already","ger_time","すでに・もう","all(完全に) + ready(準備ができている) → すでに完了している","I already finished my work.","もう仕事は終わりました。"],
+  ["amazing","ger_feel","驚くべき・素晴らしい","a-(強意) + maze(迷路) + -ing(〜させる性質) → 迷路に迷うほど圧倒的に驚く","The view from here is amazing.","ここからの景色は素晴らしいです。"],
+  ["ancient","ger_time","古代の・非常に古い","ante(前) + -ent(〜な状態) → ずっと昔の時代からある","We visited an ancient temple.","私たちは古いお寺を訪れました。"],
+  ["annoying","noc","イライラさせる・迷惑な","an-(〜に) + noy(害する・嫌悪) + -ing(〜させる性質) → 心をチクチク害する","That loud noise is really annoying.","あの大きな音は本当にイライラします。"],
+  ["answer","spond","答える・返事・答え","and-(向かって) + swer(誓う・言う) → 問いに向かって言葉で応える","Please answer my question.","私の質問に答えてください。"],
+  ["antique","ger_time","骨董品・古美術の","ante(前) + -ique(〜の) → 前の時代に作られた価値ある古い物","She collects antique cups.","彼女はアンティークのカップを集めています。"],
+  ["anymore","some","もう〜ない・これ以上","any(少しでも) + more(もっと) → これ以上は続かない","I don't live there anymore.","もうそこには住んでいません。"],
+  ["anyone","some","誰か・誰でも","any(どんな) + one(人) → 特定の人に限らず誰でも","Can anyone help me?","誰か手伝ってくれますか？"],
+  ["anything","some","何か・何でも","any(どんな) + thing(物・事) → 種類を問わず何でも","Let me know if you need anything.","何か必要なら教えてください。"],
+  ["anyway","some","とにかく・それはそうと","any(どんな) + way(道) → どの道を通っても結局は","Anyway, let's get started.","とにかく、始めましょう。"],
+  ["anywhere","some","どこかへ・どこでも","any(どんな) + where(場所) → 場所を問わずどこへでも","You can sit anywhere you like.","お好きな席にどこでもどうぞ。"],
+  ["apology","leg","謝罪・お詫び","apo-(離れて) + log(言葉) + -y(こと) → 非難から離れるための釈明の言葉","Please accept my sincere apology.","心からのお詫びを受け入れてください。"],
+  ["apparently","par","どうやら〜らしい・明らかに","ap-(〜へ) + par(現れる) + -ent(〜な状態) + -ly(〜な方法で) → 目に見える形ではっきり現れて","Apparently, the road is closed.","どうやらその道は通行止めらしいです。"],
+  ["applicant","plic","応募者・申請者","ap-(〜へ) + plic(折る・向ける) + -ant(〜する人) → 願いを差し出す人","Each applicant must fill out this form.","各申請者はこの用紙に記入が必要です。"],
+  ["application","plic","申請書・応募・アプリ","ap-(〜へ) + plic(折る・当てはめる) + -ation(こと・もの) → 書類を提出・適用すること","I submitted my visa application.","ビザの申請書を提出しました。"],
+  ["apply","plic","申請する・申し込む・適用する","ap-(〜へ) + ply(折る・重ねる) → 対象にピタッと当てはめる","You can apply online today.","今日オンラインで申し込めます。"],
+  ["appreciate","preci","感謝する・真価を認める","ap-(〜へ) + preci(価格・価値) + -ate(〜にする) → 価値を正しく評価し感謝する","I really appreciate your help.","ご協力に本当に感謝します。"],
+  ["approve","prob","承認する・賛成する","ap-(〜へ) + prov(良いと試す) → テストして良いと認める","The manager approved our plan.","部長が私たちの計画を承認しました。"],
+  ["arrest","sta","逮捕する・動きを止める","ar-(〜へ) + rest(留まる) → 進行をピタッと立ち止まらせる","The police arrested the suspect.","警察はその容疑者を逮捕しました。"],
+  ["asleep","ger_life","眠っている","a-(〜の状態で) + sleep(眠り) → 眠りの中にある状態","The baby is fast asleep.","赤ちゃんはぐっすり眠っています。"],
+  ["assume","sum","思い込む・仮定する・引き受ける","as-(〜へ) + sum(取る) → 根拠なく自分の頭へ取り込む","Don't assume it will be easy.","簡単だと思い込まないでください。"],
+  ["attention","tend","注意・関心","at-(〜へ) + tent(伸ばす) + -ion(こと・状態) → 意識をグッと対象へ伸ばすこと","Please pay attention to the sign.","標識に注意を払ってください。"],
+  ["attire","ger_life","服装・衣装","古フランス語 atirier(整える) → 場にふさわしく身なりを整えた服装","Casual attire is fine for the dinner.","夕食はカジュアルな服装で大丈夫です。"],
+  ["available","val","利用できる・空いている","a-(〜へ) + vail(力がある・価値がある) + -able(〜できる) → 役に立てる状態","Is this seat available?","この席は空いていますか？"],
+  ["avoid","vac","避ける・回避する","a-(外へ) + void(空っぽにする) → 関わらずに距離を空ける","Let's take this road to avoid traffic.","渋滞を避けるためこの道を行きましょう。"],
+  ["aware","ger_feel","気づいている・認識している","a-(〜の状態で) + ware(注意している) → 意識を向けて把握している","Are you aware of the new rule?","新しいルールをご存じですか？"],
+  ["away","ger_time","離れて・あちらへ","a-(〜へ) + way(道) → 道を辿って遠くへ離れる","The station is five minutes away.","駅は5分離れたところにあります。"],
+  ["awesome","awe","最高に素晴らしい・すごい","awe(畏敬の念) + -some(〜な性質) → 思わず息をのむほど素晴らしい","That concert was awesome!","あのコンサートは最高でした！"],
+  ["awful","awe","ひどい・恐ろしい","awe(畏敬・恐れ) + -ful(〜で満ちた) → 恐れで満たされるほどひどい","The weather is awful today.","今日はひどい天気ですね。"],
+  ["awfully","awe","ひどく・とても","awful(ひどい) + -ly(〜な程度で) → 驚くほど・とても","I'm awfully sorry to keep you waiting.","お待たせして本当に申し訳ありません。"],
+  ["baggage","loan","手荷物","bag(袋・荷物) + -age(集合・一式) → 旅行の荷物一式","Where can I pick up my baggage?","手荷物はどこで受け取れますか？"],
+  ["bar","bar","バー・棒・妨げる","俗ラテン語 barra(横木・棒) → カウンターの長い横木から酒場へ","Let's grab a drink at the bar.","バーで一杯飲みましょう。"],
+  ["barely","ly","かろうじて・ほとんど〜ない","bare(むき出しの・ギリギリの) + -ly(〜な程度で) → 余分がなくギリギリで","I barely caught the last train.","終電にかろうじて間に合いました。"],
+  ["barley","ger_life","大麦","古英語 bærlic(大麦) → ビールや焼酎の原料となる穀物","This shochu is made from barley.","この焼酎は大麦から作られています。"],
+  ["based","base","〜に基づいた・拠点を置く","base(土台・基礎) + -ed(〜された状態) → 土台の上にしっかり築かれた","The movie is based on a true story.","その映画は実話に基づいています。"],
+  ["basic","base","基本的な・基礎の","base(土台) + -ic(〜の) → 物事の土台となる基本の","Let's review the basic rules first.","まず基本的なルールを復習しましょう。"],
+  ["basically","base","基本的に・要するに","basic(基本的な) + -ally(〜な方法で) → 土台の部分だけ言うと","Basically, I agree with your idea.","基本的に、あなたの考えに賛成です。"],
+  ["beer","ger_life","ビール","古英語 beor(醸造酒) → 麦芽を発酵させた飲み物","I'll have a cold beer, please.","冷たいビールをお願いします。"],
+  ["beg","ger_act","懇願する・頼み込む","中英語 beggen(乞う) → 頭を下げて必死に頼む","I beg your pardon?","もう一度おっしゃっていただけますか？"],
+  ["behalf","ger_time","代表・利益（on behalf of）","be-(そばに) + half(側) → 相手の側に立って代理を務める","I am calling on behalf of Mr. Sato.","佐藤に代わってお電話しています。"],
+  ["belongings","ger_life","持ち物・所持品","be-(強意) + long(合う・属する) + -ings(〜のもの一式) → 自分に属する身の回り品","Please don't forget your belongings.","お忘れ物にご注意ください。"],
+  ["bent","ger_act","曲がった・強い決意の","bend(曲げる)の過去分詞 → 弓のようにグッと曲がった状態","The metal key was slightly bent.","金属の鍵が少し曲がっていました。"],
+  ["bet","ger_act","賭ける・きっと〜だと思う","語源は『より良くする・支える』 → お金を賭けられるほど確信する","I bet you are tired after the flight.","長いフライトの後でお疲れでしょうね。"],
+  ["bind","nect","縛る・結びつける・義務づける","古英語 bindan(結ぶ) → 縄や契約でしっかり縛りつける","This contract binds both parties.","この契約は両当事者を拘束します。"],
+  ["bite","ger_act","噛む・ひと口","古英語 bitan(噛み切る) → 歯でガブリと噛む","Let's grab a quick bite to eat.","さっと軽食を食べましょう。"],
+  ["blame","ger_feel","責める・〜のせいにする","ギリシャ語 blasphemein(悪く言う) → 責任を押しつけて非難する","Don't blame yourself for the delay.","遅れのことで自分を責めないでください。"],
+  ["boring","ger_feel","退屈な・つまらない","bore(穴を開け続ける→うんざりさせる) + -ing(〜させる性質) → 単調で退屈させる","Waiting in traffic is really boring.","渋滞で待つのは本当に退屈です。"],
+  ["borrow","ger_act","借りる","古英語 borgian(保証して借りる) → 返す約束で一時的に受け取る","May I borrow your pen?","ペンをお借りしてもいいですか？"],
+  ["break","ger_act","壊す・破る・休憩","古英語 brecan(砕く) → 連続しているものをパキッと断ち切る","Let's take a short break now.","ここで少し休憩しましょう。"],
+  ["breast","ger_life","胸・鶏のむね肉","古英語 breost(胸) → 体や鶏の胸の部分","I prefer grilled chicken breast.","私は鶏のむね肉のグリルが好きです。"],
+  ["breathe","ger_life","呼吸する・息をする","breath(息)の動詞形 → 空気を吸って吐く","Take a deep breath and relax.","深呼吸してリラックスしてください。"],
+  ["brew","ger_life","醸造する・（お茶等を）淹れる","古英語 breowan(煮立てて作る) → じっくり沸かして味や酒を引き出す","This cafe brews great coffee.","このカフェは美味しいコーヒーを淹れます。"],
+  ["brighten","ger_life","明るくする・晴れやかにする","bright(明るい) + -en(〜にする) → 光や笑顔でパッと明るくする","Her smile brightened the room.","彼女の笑顔が部屋を明るくしました。"],
+  ["brown","ger_life","茶色の・褐色","古英語 brun(暗い・輝く茶色) → 焼けたような茶色","He wore a brown jacket.","彼は茶色のジャケットを着ていました。"],
+  ["budget","loan","予算・経費計画","古フランス語 bougette(革の小袋) → お金を入れる袋の中身＝予算","We need to stay within our budget.","予算内に収める必要があります。"],
+  ["budgie","loan","セキセイインコ","budgerigar(アボリジニ語由来) + -ie(愛称) → 小型でカラフルなインコ","My friend keeps a blue budgie.","友人が青いセキセイインコを飼っています。"],
+  ["bummer","ger_feel","がっかりすること・残念な出来事","bum(怠ける・不快なこと) + -er(〜なもの) → 気分がガクッと落ちる出来事","It's raining today. What a bummer!","今日は雨か。本当に残念だな！"],
+  ["cabbage","cap","キャベツ","古フランス語 caboche(頭) → 丸くて頭のような形の野菜","I love shredded cabbage with tonkatsu.","とんかつに添える千切りキャベツが大好きです。"],
+  ["cancer","loan","がん・悪性腫瘍","ラテン語 cancer(カニ) → 腫瘍の血管がカニの足のように広がる姿から","Early checks help prevent cancer.","早期検診はがん予防に役立ちます。"],
+  ["care","ger_feel","気にかける・世話・注意","古英語 caru(心配・関心) → 心を寄せて大事に思う","Take care of yourself.","お体にお気をつけください。"],
+  ["ceramic","loan","陶磁器の・セラミック","ギリシャ語 keramos(粘土・焼き物) + -ic(〜の) → 高温で焼いた硬い焼き物","I use a ceramic knife at home.","家ではセラミック包丁を使っています。"],
+  ["chart","loan","図表・グラフ・海図","ラテン語 charta(紙・パピルス) → 情報を一覧にした紙・図","Look at this chart for the details.","詳細はこの図表を見てください。"],
+  ["cheerful","ful","陽気な・明るい","cheer(元気・顔色) + -ful(〜で満ちた) → 明るさと元気で満ちあふれた","She is always cheerful and kind.","彼女はいつも明るくて親切です。"],
+  ["chore","ger_life","家事・雑用","古英語 cerr(ひと仕事・順番) → 毎日繰り返す日常の雑用","Doing laundry is my weekend chore.","洗濯は私の週末の家事です。"],
+  ["citizen","person","市民・国民","city(都市) + -zen(〜の住人) → 権利と義務を持つ国や都市の構成員","Every citizen has the right to vote.","すべての国民には投票権があります。"],
+  ["clam","ger_life","ハマグリ・アサリ（二枚貝）","古英語 clamm(締めつけるもの) → 殻をギュッと閉じる貝","This clam soup tastes wonderful.","このアサリのスープは絶品です。"],
+  ["clay","ger_life","粘土","古英語 clæg(粘り気のある土) → 焼き物の材料になる土","This cup is made of local clay.","このカップは地元の粘土で作られています。"],
+  ["clearly","ly","はっきりと・明らかに","clear(澄んだ・明確な) + -ly(〜な方法で) → 曇りなくくっきりと","Please speak a little more clearly.","もう少しはっきり話していただけますか。"],
+  ["client","person","依頼人・顧客・クライアント","ラテン語 cliens(保護を求める者) → 専門家に助言や業務を依頼する人","I have a meeting with a client at two.","2時に依頼人との打ち合わせがあります。"],
+  ["close","clud","近い・親しい・閉じる","ラテン語 claudere(閉じる) → 隙間を閉じてすぐそばにある","The hotel is very close to the station.","ホテルは駅からとても近いです。"],
+  ["clothing","ger_life","衣類・服","cloth(布) + -ing(集合・一式) → 身につける布製品全般","Pack warm clothing for the trip.","旅行には暖かい服を詰めてください。"],
+  ["cockatiel","loan","オカメインコ","オランダ語 kaketielje(小さなオウム) → 頬が赤い愛らしいインコ","A cockatiel can learn to whistle.","オカメインコは口笛を覚えられます。"],
+  ["coincidence","cad","偶然の一致","co-(共に) + in-(中に) + cid(落ちる) + -ence(状態・こと) → 二つの出来事が同時に落ち合う","Meeting you here is a coincidence!","ここでお会いするなんて偶然ですね！"],
+  ["collect","leg","集める・収集する","col-(一緒に) + lect(選ぶ・集める) → 好きなものを一箇所に集める","I like to collect old postcards.","古い絵葉書を集めるのが好きです。"],
+  ["combine","nect","組み合わせる・結合する","com-(共に) + bi(2つ) + -ne(動詞化・〜にする) → 2つ以上のものを1つに合わせる","Let's combine our two ideas.","私たちの2つのアイデアを組み合わせましょう。"],
+  ["comfort","fort","快適さ・慰める","com-(強意) + fort(強い) → 力を与えて安心・快適にさせる","Your comfort is our top priority.","お客様の快適さが最優先です。"],
+  ["commercial","merc","商業の・営利的な・CM","com-(共に) + merc(取引) + -ial(〜の・に関する) → モノを売り買いする商業に関する","This area is a busy commercial district.","この辺りは賑やかな商業地区です。"],
+  ["complaint","plore","苦情・不満","com-(強意) + plaint(胸を打って嘆く) → 強い不満を言葉にして訴える","We received a complaint about noise.","騒音についての苦情を受けました。"],
+  ["complicated","plic","複雑な・ややこしい","com-(共に) + plic(折る・絡み合う) + -ated(〜された状態) → 幾重にも折り重なって複雑","The paperwork is quite complicated.","その手続き書類はかなり複雑です。"],
+  ["compliment","ple","褒め言葉・褒める","com-(完全に) + pli(満たす) + -ment(こと・もの) → 相手の心を礼儀や称賛で満たす","Thank you for the nice compliment.","素敵な褒め言葉をありがとうございます。"],
+  ["complimentary","ple","無料の・敬意を表す","compliment(敬意) + -ary(〜の性質) → サービスとして無料で差し上げる","Breakfast is complimentary for guests.","ご宿泊のお客様は朝食が無料です。"],
+  ["concentrate","center","集中する・濃縮する","con-(共に) + center(中心) + -ate(〜にする) → 意識を一点の中心にギュッと集める","I need a quiet place to concentrate.","集中するために静かな場所が必要です。"],
+  ["concept","cept","概念・コンセプト","con-(共に) + cept(つかむ) → 頭の中で全体をしっかりつかんだ考え","That is a very interesting concept.","それはとても面白いコンセプトですね。"],
+  ["conception","cept","着想・構想・理解","con-(共に) + cept(つかむ) + -ion(こと・状態) → 頭の中で考えを生み出しつかむこと","I had no conception of the cost.","その費用について見当もつきませんでした。"],
+  ["concern","cern","心配・懸念・関心事","con-(共に) + cern(ふるいにかける) → 頭の中で何度も選り分けて気にかける","Safety is our biggest concern.","安全が私たちの最大の関心事です。"],
+  ["conclusion","clud","結論・終わり","con-(完全に) + clus(閉じる) + -ion(こと・結果) → 議論を完全に閉じて出す答え","We finally reached a conclusion.","私たちはようやく結論に達しました。"],
+  ["conduct","duc","実施する・指揮する・振る舞い","con-(共に) + duct(導く) → 全体をまとめて前へ導き行う","They will conduct a safety survey.","彼らは安全調査を実施する予定です。"],
+  ["confidence","fid","自信・信頼","con-(強く) + fid(信じる) + -ence(状態・こと) → 自分や相手を強く信じる気持ち","Practice gives you more confidence.","練習すればもっと自信がつきます。"],
+  ["confident","fid","自信がある・確信している","con-(強く) + fid(信じる) + -ent(〜な状態) → 強く信じて揺るがない状態","I feel confident about the test.","テストには自信があります。"],
+  ["confidential","fid","機密の・内密の","con-(共に) + fid(信じる) + -ential(〜の性質) → 信頼できる人だけに預ける秘密の","Please keep this document confidential.","この書類は機密扱いにしてください。"],
+  ["confidently","fid","自信を持って","confident(自信がある) + -ly(〜な方法で) → 堂々と揺るぎなく","She spoke English very confidently.","彼女はとても自信を持って英語を話しました。"],
+  ["confirm","fort","確認する・確定する","con-(完全に) + firm(固い・強い) → 揺るがないようにしっかり固める","Let me confirm your destination.","目的地を確認させてください。"],
+  ["confused","fus","混乱した・戸惑った","con-(一緒に) + fus(注ぐ・混ぜる) + -ed(〜された状態) → 頭の中がごちゃ混ぜになった","I was confused by the map.","地図を見て混乱してしまいました。"],
+  ["connection","nect","つながり・接続・乗り継ぎ","con-(共に) + nect(結ぶ) + -ion(こと・状態) → 2つのものをしっかり結びつけること","The Wi-Fi connection is fast here.","ここはWi-Fiの接続が速いです。"],
+  ["consider","sider","熟考する・〜と見なす","con-(共に) + sider(星) → 昔、星をじっくり観察して判断したことから","I will consider your kind offer.","ご親切な申し出を検討いたします。"],
+  ["consulate","person","領事館","consul(領事・相談役) + -ate(役所・職位) → 自国民の保護やビザを扱う役所","He went to the consulate for a visa.","彼はビザのために領事館へ行きました。"],
+  ["consume","sum","消費する・飲食する","con-(完全に) + sum(取る) → すべて取り込んで使い切る","Old cars consume a lot of gas.","古い車はガソリンをたくさん消費します。"],
+  ["contact","ger_act","連絡する・接触・連絡先","con-(共に) + tact(触れる) → 相手と触れ合ってつながる","Please contact me anytime.","いつでもご連絡ください。"],
+  ["content","ten","中身・内容・満足した","con-(中に) + tent(保つ) → 器の中にしっかり収まり満たされている","Check the content of the contract.","契約書の内容を確認してください。"],
+  ["contract","tract","契約・契約書・収縮する","con-(共に) + tract(引く) → 互いの意思を引き合わせて結ぶ","Please read before you sign a contract.","契約書に署名する前にお読みください。"],
+  ["control","reg","制御する・管理する","contra-(対照して) + roll(巻物) → 原本と照らし合わせて管理する","It is hard to control the weather.","天気をコントロールするのは難しいです。"],
+  ["convenient","ven","便利な・都合のよい","con-(共に) + ven(来る) + -ient(〜な状態) → 必要なものがちょうどよく集まってくる","This station is very convenient.","この駅はとても便利です。"],
+  ["convention","ven","大規模な会議・慣習・条約","con-(共に) + vent(来る) + -ion(こと・集まり) → 多くの人が一箇所に集まること","The convention will be held in Tokyo.","その大会は東京で開催されます。"],
+  ["conversation","vert","会話・対話","con-(共に) + vers(向ける) + -ation(こと) → 互いに言葉を向け合って交わすこと","We had a great conversation.","私たちは楽しい会話をしました。"],
+  ["corrupt","rupt","腐敗した・堕落させる","cor-(完全に) + rupt(壊す) → 倫理や仕組みが完全に壊れて腐る","The film is about a corrupt official.","その映画は汚職役人についての話です。"],
+  ["cost","sta","費用がかかる・費用","co-(共に) + st(立つ) → 価値と釣り合って立つ値段","How much does the ticket cost?","そのチケットはいくらしますか？"],
+  ["could","know","〜できた・〜していただけますか","can(知る・できる)の過去形 → 控えめな可能性や丁寧な依頼","Could you open the window?","窓を開けていただけますか？"],
+  ["courthouse","struct","裁判所（の建物）","court(法廷・囲われた庭) + house(建物) → 裁判を行う建物","The courthouse is near the park.","裁判所は公園の近くにあります。"],
+  ["crack","ger_act","ヒビが入る・割る・ヒビ","古英語 cracian(ピシッと鳴る擬音) → 鋭い音でヒビが入る","I dropped my phone and cracked it.","スマホを落としてヒビが入りました。"],
+  ["creation","cre","創造・創作物","cre(生み出す) + -ation(こと・産物) → 新しいものをゼロから生み出すこと","This dish is the chef's own creation.","この料理はシェフ独自の創作です。"],
+  ["creative","cre","創造的な・独創的な","cre(生み出す) + -ative(〜な性質) → 新しいアイデアをどんどん生み出す","She has a very creative mind.","彼女はとても創造的な発想を持っています。"],
+  ["creativity","cre","創造性・独創力","creative(創造的な) + -ity(性質・力) → 新しい価値を生み出す力","Art helps develop creativity.","芸術は創造性を育むのに役立ちます。"],
+  ["creator","cre","創作者・生みの親","cre(生み出す) + -ator(〜する人) → 作品や仕組みを生み出す人","Who is the creator of this app?","このアプリの作者は誰ですか？"],
+  ["credibility","cred","信頼性・信用度","cred(信じる) + -ible(〜できる) + -ity(度合い・性質) → 信じてもらえる度合い","Honesty builds strong credibility.","誠実さは強い信頼性を築きます。"],
+  ["credible","cred","信頼できる・信用できる","cred(信じる) + -ible(〜できる) → 根拠があって信じることができる","He gave a very credible explanation.","彼はとても信頼できる説明をしました。"],
+  ["crime","cern","犯罪・罪","ラテン語 crimen(裁き・告発) → 法で裁かれるべき悪い行い","The city has a very low crime rate.","その街は犯罪率が非常に低いです。"],
+  ["currency","cur","通貨・貨幣","cur(走る・流れる) + -ency(状態・もの) → 世の中をグルグル流れて回るお金","What currency do they use there?","そこではどの通貨が使われていますか？"],
+  ["currently","cur","現在・今のところ","cur(流れる) + -ent(〜な状態) + -ly(〜な方法で) → 今まさに流れている現在において","I am currently studying English.","私は現在英語を勉強しています。"],
+  ["custom","sta","習慣・風習","co-(共に) + suet(慣れる) → 社会で長く受け継がれた慣習","Taking off shoes indoors is our custom.","室内で靴を脱ぐのは私たちの習慣です。"],
+  ["customer","sta","客・顧客","custom(習慣的に通う) + -er(〜する人) → お店に買い物に来る人","The customer is waiting outside.","お客様が外でお待ちです。"],
+  ["customs","sta","税関・関税","custom(慣例的な徴税)の複数形 → 国境で荷物や関税を調べる所","It took ten minutes to clear customs.","税関を通るのに10分かかりました。"],
+  ["dangerous","ous","危険な","danger(支配・危害の恐れ) + -ous(〜で満ちた) → 危害が及ぶ恐れがある","Driving in heavy snow is dangerous.","大雪の中の運転は危険です。"],
+  ["date","ger_time","日付・デート・時代を特定する","ラテン語 data(与えられた日) → 手紙の末尾に記した日付から","What is today's date?","今日は何日ですか？"],
+  ["deadline","fin","締め切り・期限","dead(死の) + line(線) → 絶対に越えてはいけない最終ライン","We must meet the deadline tomorrow.","明日の締め切りに間に合わせなければなりません。"],
+  ["decision","sect","決定・決断・判決","de-(離れて) + cis(切る) + -ion(こと・結果) → 迷いをスパッと断ち切って決めること","That was a wise decision.","それは賢明な決断でした。"],
+  ["declare","plane","宣言する・申告する","de-(完全に) + clar(明るく明確にする) → はっきり公に伝える","Do you have anything to declare?","申告するものは何かありますか？"],
+  ["defective","fac","欠陥のある・不良品の","de-(離れて) + fect(作る) + -ive(〜な性質) → 正常な作りから外れた不良の","This charger seems to be defective.","この充電器は不良品のようです。"],
+  ["delay","fer","遅れ・遅らせる","de-(離れて) + lay(置く・遅らせる) → 予定を後ろへ先延ばしにする","Sorry for the delay due to traffic.","渋滞による遅れをお詫びします。"],
+  ["depart","part","出発する・離れる","de-(離れて) + part(分ける) → その場所から分かれて旅立つ","The train will depart at nine.","電車は9時に出発します。"],
+  ["department","part","部署・部門・売り場","de-(分けて) + part(部分) + -ment(組織・もの) → 組織を役割ごとに分けた部署","Which department do you work in?","どの部署で働いていますか？"],
+  ["deposit","pos","預金・頭金・預ける","de-(下に) + pos(置く) → 銀行や相手に一時的に預け置く","I paid a deposit for the room.","部屋の頭金を支払いました。"],
+  ["depression","press","憂鬱・落ち込み・不景気","de-(下に) + press(押す) + -ion(状態・こと) → 気分や景気がグッと下に押し下げられた状態","Exercise helps prevent depression.","運動は気分の落ち込みを防ぐのに役立ちます。"],
+  ["describe","scrib","描写する・説明する","de-(下に) + scrib(書く) → 見たままを書き下ろして伝える","Can you describe the lost bag?","なくしたバッグの特徴を教えてくれますか？"],
+  ["descriptive","scrib","記述式の・描写的な","de-(下に) + script(書く) + -ive(〜な性質) → 詳しく書き表す性質の","I am studying for descriptive questions.","記述式の問題に向けて勉強しています。"],
+  ["destroy","struct","破壊する・台無しにする","de-(反対・下へ) + stroy(積み上げる) → 積み上げたものを崩し壊す","The storm destroyed the old bridge.","嵐が古い橋を破壊しました。"],
+  ["determine","fin","決定する・突き止める","de-(完全に) + term(境界・終わり) + -ine(〜にする) → 境界線をピシッと引いて確定する","We need to determine the best route.","最適なルートを決める必要があります。"],
+  ["development","vert","発展・開発","de-(解く) + velop(包む) + -ment(こと・状態) → 包みを開いて中身を広げ育てること","Technology shows rapid development.","技術は急速な発展を見せています。"],
+  ["diaper","loan","おむつ","古フランス語 diaspre(模様入りの白い布) → 赤ちゃん用の白い当て布","We need to change the baby's diaper.","赤ちゃんのおむつを替える必要があります。"],
+  ["die","ger_life","死ぬ・（電池が）切れる","古ノルド語 deyja(死ぬ) → 命やバッテリーの働きが尽きる","My phone battery is about to die.","スマホの電池がもうすぐ切れそうです。"],
+  ["dinosaurs","terr","恐竜","ギリシャ語 deinos(恐ろしい) + sauros(トカゲ) + -s(複数) → 恐ろしく大きなトカゲ","Kids love seeing dinosaurs at museums.","子どもたちは博物館で恐竜を見るのが好きです。"],
+  ["disappointed","pos","がっかりした・失望した","dis-(反対) + appoint(予定する) + -ed(〜された状態) → 期待していた予定が外れて落ち込む","I was disappointed by the rain.","雨でがっかりしました。"],
+  ["discussion","cuss","議論・話し合い","dis-(バラバラに) + cuss(揺さぶる・砕く) + -ion(こと) → 問題を打ち砕いて徹底的に話し合う","We had a good discussion today.","今日は良い話し合いができました。"],
+  ["disposal","pos","処分・廃棄","dis-(あちこちに) + pos(置く) + -al(こと・行為) → 不要なものを手放して片づけること","Proper waste disposal is important.","適切なゴミ処分は重要です。"],
+  ["disrupt","rupt","混乱させる・中断させる","dis-(バラバラに) + rupt(壊す) → 流れをバラバラに壊して乱す","Snow may disrupt the train service.","雪で電車の運行が乱れるかもしれません。"],
+  ["distill","ger_life","蒸留する・抽出する","de-(下に) + stillare(滴り落ちる) → 気体を冷やして純粋な一滴を落とす","They distill whisky in copper stills.","彼らは銅製の蒸留器でウイスキーを蒸留します。"],
+  ["distracted","tract","気が散った・集中できない","dis-(あちこちに) + tract(引く) + -ed(〜された状態) → 意識があちこちへ引っ張られた状態","I got distracted by my phone.","スマホのせいで気が散ってしまいました。"],
+  ["do","ger_act","する・行う・間に合う","古英語 don(行う・置く) → あらゆる動作を広く表す基本動詞","I will do my best.","ベストを尽くします。"],
+  ["dumb","ger_feel","ばかな・間抜けな・口がきけない","古英語 dumb(声が出ない) → 何も言えない→気の利かない・ばかな","That was a dumb mistake.","それはうっかりしたばかなミスでした。"],
+  ["duty","ten","義務・職務・関税","ラテン語 debere(負っている) + -ty(状態・こと) → 立場上当然果たすべき務め","It is my duty to drive safely.","安全運転することが私の職務です。"],
+  ["earlier","ger_time","もっと早く・さっき","early(早い) + -er(より〜) → 予定や今よりも前の時刻に","We arrived earlier than expected.","予定より早く到着しました。"],
+  ["effective","fac","効果的な・有効な","ef-(外へ) + fect(作る) + -ive(〜な性質) → 狙った結果がしっかり外に出る","This study method is very effective.","この勉強法はとても効果的です。"],
+  ["efficient","fac","効率的な・無駄のない","ef-(外へ) + fic(なす) + -ient(〜な状態) → 少ない労力でしっかり成果を出す","This route is the most efficient.","このルートが一番効率的です。"],
+  ["effort","fort","努力・労力","ef-(外へ) + fort(強い力) → 自分の内側から強い力を絞り出すこと","Thank you for your hard effort.","大変なご努力をありがとうございます。"],
+  ["either","some","どちらか一方・（否定で）〜もまた","古英語 ægther(2つのうちそれぞれ) → 2つの選択肢のどちらか","You can take either route.","どちらのルートを通っても大丈夫です。"],
+  ["elementary","base","初歩の・基礎の・小学校の","ラテン語 elementum(基本要素) + -ary(〜の) → 物事の一番基本となる段階","My granddaughter goes to elementary school.","孫は小学校に通っています。"],
+  ["embarrass","bar","恥ずかしい思いをさせる・困らせる","em-(中に) + barr(棒・障害) → 障害物に絡めとられて身動きできない","I didn't mean to embarrass you.","あなたを困らせるつもりはありませんでした。"],
+  ["embarrassed","bar","恥ずかしい・きまりが悪い（人の感情）","embarrass(困らせる) + -ed(〜された状態) → 自分が恥ずかしく感じている","I felt embarrassed about my mistake.","自分のミスを恥ずかしく思いました。"],
+  ["embarrassing","bar","恥ずかしい・ばつが悪い（物事）","embarrass(困らせる) + -ing(〜させる性質) → 人を恥ずかしくさせるような","That was an embarrassing moment.","あれは気まずい瞬間でした。"],
+  ["embassy","mit","大使館","ケルト語 ambactos(使者) + -y(場所・役所) → 国を代表する大使が駐在する建物","The embassy is open until five.","大使館は5時まで開いています。"],
+  ["emotion","mov","感情・情緒","e-(外へ) + mot(動く) + -ion(状態・こと) → 心の内側から外へ突き動かされる気持ち","Music can express deep emotion.","音楽は深い感情を表現できます。"],
+  ["employee","plic","従業員・社員","em-(中に) + ploy(折り込む・雇う) + -ee(〜される人) → 会社に雇われている人","Every employee wears a name tag.","すべての従業員が名札を着けています。"],
+  ["energetic","act","精力的な・元気いっぱいの","en-(中に) + erg(仕事・力) + -etic(〜の性質) → 内側にエネルギーが満ちている","He is always energetic in the morning.","彼は朝いつも元気いっぱいです。"],
+  ["enjoyable","grat","楽しい・愉快な","en-(状態にする) + joy(喜び) + -able(〜できる) → 喜びを味わうことができる","We had a very enjoyable evening.","とても楽しい夜を過ごしました。"],
+  ["enough","ger_time","十分な・十分に","古英語 genog(満ち足りた) → 必要な量にしっかり達している","Do we have enough time?","十分な時間はありますか？"],
+  ["ensure","cern","確実にする・保証する","en-(〜にする) + sure(確かな) → 間違いなく確かになるよう手を打つ","Please check to ensure safety.","安全を確保するために確認してください。"],
+  ["environmental","ical","環境の・環境保護の","environ(周囲を囲む) + -ment(状態・もの) + -al(〜の・に関する) → 自分たちを取り巻く自然環境に関する","Environmental protection is vital.","環境保護はとても重要です。"],
+  ["erupt","rupt","噴火する・勃発する","e-(外へ) + rupt(壊す・裂ける) → 地面を突き破って外へ噴き出す","The volcano might erupt someday.","その火山はいつか噴火するかもしれません。"],
+  ["especially","spect","特に・とりわけ","e-(外へ) + spec(見る→特別な) + -ially(〜な方法で) → 他と際立って目につくほど","I love Japanese food, especially sushi.","日本食が大好きで、特にお寿司が好きです。"],
+  ["even","ger_time","〜でさえ・平らな・偶数","古英語 efen(平らな・等しい) → 極端な例まで同じ土俵に並べて強調","Even a child can understand this.","子どもでさえこれを理解できます。"],
+  ["evolve","vert","進化する・発展する","e-(外へ) + volv(転がす・巻く) → 巻物がほどけて外へ広がるように進化する","Language continues to evolve.","言葉は進化し続けています。"],
+  ["exactly","act","正確に・まさにその通り","ex-(完全に) + act(行う・量る) + -ly(〜な方法で) → 寸分違わずぴったりと","That is exactly what I meant.","まさにそれが私の言いたかったことです。"],
+  ["exclusion","clud","除外・排除","ex-(外へ) + clus(閉じる) + -ion(こと・状態) → 扉の外に締め出すこと","There are no exclusions in this plan.","このプランに除外項目はありません。"],
+  ["excuse","cuss","言い訳・弁解・許す","ex-(外へ) + cus(原因・責め) → 罪や責めの外へ逃れる理由","That is not a good excuse.","それは良い言い訳にはなりません。"],
+  ["exhibition","hab","展示会・展覧会","ex-(外へ) + hib(持つ) + -ition(こと・催し) → 手元の品を外へ出して見せる催し","We went to an art exhibition.","私たちは美術展覧会に行きました。"],
+  ["exhibits","hab","展示物・出品する","ex-(外へ) + hib(持つ) + -s(複数) → 博物館などで外に出して見せる物","The museum has amazing exhibits.","その博物館には素晴らしい展示物があります。"],
+  ["expand","plane","拡大する・広がる","ex-(外へ) + pand(広げる) → 外へ向かってグッと広げる","The company plans to expand abroad.","その会社は海外へ拡大する計画です。"],
+  ["expect","spect","期待する・予期する","ex-(外へ) + spect(見る) → 先を見通して待ち望む","I expect it will rain tonight.","今夜は雨が降ると思います。"],
+  ["expensive","pend","高価な・費用がかかる","ex-(外へ) + pens(量って払う) + -ive(〜な性質) → お金がたくさん外へ出ていく","Hotels are expensive during holidays.","連休中はホテルが高いです。"],
+  ["experience","per","経験・体験・経験する","ex-(完全に) + peri(試みる) + -ence(状態・こと) → 実際に試して身につけたこと","It was a wonderful experience.","それは素晴らしい体験でした。"],
+  ["experiment","per","実験・試み・実験する","ex-(完全に) + peri(試みる) + -ment(こと・行為) → 仮説を確かめるための試み","They did an interesting experiment.","彼らは面白い実験を行いました。"],
+  ["explain","plane","説明する・解説する","ex-(外へ) + plain(平らな) → 凸凹を平らにして分かりやすく見せる","Could you explain how this works?","これがどう動くか説明してもらえますか？"],
+  ["explanations","plane","説明・解説（複数）","explain(説明する) + -ations(こと・複数) → 分かりやすく平らに解きほぐした言葉","The guide gave clear explanations.","ガイドは分かりやすい説明をしてくれました。"],
+  ["explore","plore","探検する・探索する・見て回る","ex-(外へ) + plore(叫ぶ・探す) → 未知の土地で声を上げながら探し回る","I want to explore the old town.","古い街並みを散策してみたいです。"],
+  ["expression","press","表現・表情","ex-(外へ) + press(押す) + -ion(こと・表れ) → 内側の気持ちを言葉や顔に押し出すこと","That is a very useful expression.","それはとても便利な表現ですね。"],
+  ["extra","ger_time","余分な・追加の","ラテン語 extra(外側に) → 通常の枠の外にプラスされる分","Do you need an extra blanket?","追加の毛布は必要ですか？"],
+  ["extreme","fin","極端な・極度の","ex-(外へ) + -treme(最も〜・最上級) → 一番外側の果てにあるほど極端な","Be careful in this extreme heat.","この猛暑の中では気をつけてください。"],
+  ["extremely","ly","極めて・非常に","extreme(極端な) + -ly(〜な程度で) → 度合いが極限に達するほど","The exam was extremely difficult.","その試験は非常に難しかったです。"],
+  ["factory","fac","工場","fact(作る) + -ory(〜する場所) → 製品を大量に作る場所","He works at a car factory.","彼は自動車工場で働いています。"],
+  ["fast","ger_time","速い・しっかりと","古英語 fæst(しっかり固定された) → 勢いよくブレずに速い","This train is very fast.","この電車はとても速いです。"],
+  ["fault","ger_feel","過失・欠点・責任","ラテン語 fallere(誤る・欠ける) → 本来あるべき状態が欠けていること","It is not your fault at all.","まったくあなたのせいではありません。"],
+  ["favor","grat","親切な行為・お願い・好意","ラテン語 favere(好意を寄せる) + -or(状態・行為) → 相手の願いを快く叶えてあげること","Could you do me a favor?","お願いを聞いていただけますか？"],
+  ["fear","per","恐れ・恐怖・恐れる","古英語 fær(突然の危険) → per(危険を冒す)と同語源で身の危険を感じる心","Don't live in fear of mistakes.","失敗を恐れて生きないでください。"],
+  ["ferment","ger_life","発酵する・発酵させる","ラテン語 fervere(沸き立つ) + -ment(状態・作用) → 酵母の働きでブクブク沸き立ち熟成する","They ferment soybeans to make natto.","納豆を作るために大豆を発酵させます。"],
+  ["figure","form","数字・姿・人物・考える","ラテン語 figura(形作るもの) → 輪郭や数字でハッキリ形になったもの","The total figure is on the screen.","合計の数字が画面に出ています。"],
+  ["financial","fin","財政の・金融の・金銭的な","fin(終わり・精算) + -ance(状態・仕組み) + -ial(〜の・に関する) → 支払いを終えるお金の管理に関する","He gives good financial advice.","彼は的確な金融アドバイスをくれます。"],
+  ["find","ger_act","見つける・〜だとわかる","古英語 findan(出くわす) → 探していたものや事実にパッと気づく","I find this book very interesting.","この本はとても面白いと感じます。"],
+  ["finish","fin","終える・仕上げる・終わり","fin(境界・終わり) + -ish(〜にする) → ゴールラインに到達して完了させる","Let's finish this job by five.","5時までにこの仕事を終えましょう。"],
+  ["fire","ger_life","火・火事・解雇する","古英語 fyr(火) → 燃え上がる炎、または熱くクビにする","Never leave a fire unattended.","火のそばを決して離れないでください。"],
+  ["firm","fort","会社・事務所・固い・断固とした","ラテン語 firmus(揺るがない・固い) → 揺るがない基盤を持つ事務所","She works for a legal firm.","彼女は法律事務所で働いています。"],
+  ["first","ger_time","最初の・第一の","古英語 fyrst(最も前の) → 順番の先頭に立つ一番目","Safety always comes first.","安全は常に最優先です。"],
+  ["fix","sta","修理する・固定する・用意する","ラテン語 figere(固定する) → 壊れたものを元の位置にピシッと直す","Can you fix this broken chair?","この壊れた椅子を直せますか？"],
+  ["flashcards","loan","単語カード・フラッシュカード","flash(パッとひらめく) + cards(カード) → 一瞬で記憶を引き出す学習カード","I review words with flashcards daily.","毎日フラッシュカードで単語を復習します。"],
+  ["flattered","plane","お世辞を言われて嬉しい・光栄な","古フランス語 flater(平らになでる) + -ed(〜された状態) → 優しくなでられて気分が良くなる","I'm flattered by your kind words.","お褒めの言葉をいただき光栄です。"],
+  ["flour","ger_life","小麦粉","flower(花→一番良い部分) → 挽いた穀物の最も上質な白い粉","We need flour to bake bread.","パンを焼くには小麦粉が必要です。"],
+  ["flower","ger_life","花・開花する","ラテン語 flos(花) → 植物の最も美しい部分","The cherry flowers are blooming.","桜の花が咲いています。"],
+  ["fold","plic","折りたたむ・折り目","古英語 fealdan(折る) → 布や紙をパタンと重ねて折る","Please fold the laundry neatly.","洗濯物をきれいにたたんでください。"],
+  ["force","fort","力・強制する","ラテン語 fortis(強い) → 強い力でグイッと押し切る","Don't force yourself too hard.","あまり無理をしないでください。"],
+  ["forecast","ger_time","予報・予測する","fore-(前もって) + cast(投げる) → 未来へ向けて見通しを投げる","Did you check the weather forecast?","天気予報を確認しましたか？"],
+  ["forgive","ger_feel","許す・免除する","for-(完全に) + give(与える) → 怒りや借りを完全に手放して許す","Please forgive me for being late.","遅れてしまって許してください。"],
+  ["fortunately","ly","幸運にも・幸いにも","fortune(運命・幸運) + -ate(〜の状態) + -ly(〜な方法で) → 良い巡り合わせで","Fortunately, the rain stopped soon.","幸いにも、雨はすぐに止みました。"],
+  ["freak","ger_feel","異常に興奮する・熱狂者・奇人","古英語 frician(跳ね回る) → 感情が制御できず飛び上がるイメージ","He is a total coffee freak.","彼は筋金入りのコーヒーマニアです。"],
+  ["frequently","ly","頻繁に・たびたび","frequent(混み合った・たびたびの) + -ly(〜な方法で) → 何度も繰り返して","I frequently visit that bookstore.","私はあの書店を頻繁に訪れます。"],
+  ["funny","ger_feel","面白い・おかしい・変な","fun(楽しみ) + -y(〜な性質) → クスッと笑える・どこか妙な","He told a very funny story.","彼はとても面白い話をしました。"],
+  ["furniture","form","家具","古フランス語 fournir(備え付ける) + -ure(もの・一式) → 部屋に備え付ける道具一式","We bought new wooden furniture.","新しい木製の家具を買いました。"],
+  ["gaze","spect","じっと見つめる・凝視","古ノルド語由来 → 愛情や驚きを持ってうっとりと見つめる","I like to gaze at the night sky.","夜空をじっと眺めるのが好きです。"],
+  ["genius","nat","天才・非凡な才能","gen(生まれる) + -ius(〜の精霊・性質) → 生まれつき宿っている特別な守護神・才能","She is a true musical genius.","彼女は本当の音楽の天才です。"],
+  ["get","ger_act","得る・手に入れる・〜になる・着く","古ノルド語 geta(つかむ・得る) → 手元にグッと引き寄せる万能動詞","What time did you get home?","何時に帰宅しましたか？"],
+  ["glaze","ger_life","釉薬（うわぐすり）・つや出し","glass(ガラス)と同語源 → 陶器やパンの表面をガラスのようにツヤツヤにする","I love the blue glaze on this bowl.","この器の青い釉薬が気に入っています。"],
+  ["grab","ger_act","ひっつかむ・さっと取る","ゲルマン語 grab(握る) → 手早くパッとつかみ取る","Let's grab a coffee before work.","仕事の前にさっとコーヒーを買いましょう。"],
+  ["grand","ger_time","壮大な・立派な・豪華な","ラテン語 grandis(大きい・立派な) → 堂々としてスケールの大きい","The hotel has a grand entrance.","そのホテルには立派な玄関があります。"],
+  ["grateful","grat","感謝している・ありがたい","grat(感謝・喜び) + -ful(〜で満ちた) → ありがとうの気持ちで満ちている","I am grateful for your support.","あなたの支えに感謝しています。"],
+  ["gratitude","grat","感謝の気持ち・謝意","grat(感謝) + -itude(状態・性質) → 心からのありがたいという気持ち","She expressed her deep gratitude.","彼女は深い感謝の気持ちを表しました。"],
+  ["gross","ger_feel","気持ち悪い・総計の・粗雑な","ラテン語 grossus(太い・粗い) → 雑で不快な、または丸ごとの合計","That spoiled milk smells gross!","その腐った牛乳はひどい臭いだ！"],
+  ["ground","ger_life","地面・根拠・挽いた","古英語 grund(底・大地) → 足元を支える土台や根拠","The plane landed on the ground.","飛行機は地面に着陸しました。"],
+  ["guess","ger_feel","推測する・〜だと思う","古ノルド語 geta(つかみ取る) → 手がかりから答えを当て推量する","I guess you are right.","あなたの言う通りだと思います。"],
+  ["handle","ger_act","扱う・対処する・取っ手","hand(手) + -le(道具・反復) → 手で握ってうまくコントロールする","I can handle this problem myself.","この問題は自分で対処できます。"],
+  ["hassle","ger_feel","面倒なこと・煩わしさ","語源は『言い争う・もみ合う』 → やりたくなくて気が重い手間","Filling out long forms is a hassle.","長い書類の記入は本当に面倒です。"],
+  ["hate","ger_feel","ひどく嫌う・憎む","古英語 hatian(憎む) → 心底嫌だと思う強い拒絶","I hate being stuck in traffic.","渋滞にはまるのは大嫌いです。"],
+  ["have","hab","持っている・食べる・〜させる","古英語 habban(持つ) → 自分の手元や領域に抱えている","I have two tickets for the show.","そのショーのチケットを2枚持っています。"],
+  ["heat","ger_life","熱・暑さ・温める","古英語 hætu(熱) → 太陽や火から伝わる強い熱気","The summer heat is intense here.","ここの夏の暑さは強烈です。"],
+  ["hide","ger_act","隠す・隠れる","古英語 hydan(覆い隠す) → 見つからないように見えない場所へ移す","Where did the cat hide?","猫はどこに隠れたのだろう？"],
+  ["hilarious","ous","大爆笑の・めちゃくちゃ面白い","ギリシャ語 hilaros(陽気な) + -ous(〜で満ちた) → お腹を抱えて笑うほど面白い","That comedy show was hilarious.","あのコメディ番組は大爆笑でした。"],
+  ["hire","ger_act","雇う・借りる","古英語 hyrian(賃金を払って雇う) → 報酬を払って人や車を頼む","The company will hire new drivers.","その会社は新しい運転手を雇います。"],
+  ["historical","ical","歴史的な・歴史に関する","history(歴史) + -ical(〜の・に関する) → 過去の歴史に関わる","Kyoto has many historical buildings.","京都には歴史的な建物がたくさんあります。"],
+  ["hit","ger_act","打つ・ぶつかる・大ヒット","古ノルド語 hitta(出会う・当たる) → 対象にドンと勢いよく当たる","The ball hit the window.","ボールが窓に当たりました。"],
+  ["hold","ger_act","持つ・握る・保つ・開催する","古英語 haldan(保つ) → 手の中にしっかり握って離さない","Please hold on to the handrail.","手すりにおつかまりください。"],
+  ["hoodie","ger_life","パーカー（フード付きトレーナー）","hood(頭巾) + -ie(愛称・もの) → 頭を覆うフードがついたカジュアルな服","I put on a warm hoodie.","暖かいパーカーを着ました。"],
+  ["horrible","terr","恐ろしい・ひどい・最悪な","horr(毛が逆立つほど震える) + -ible(〜できる・性質) → ゾッとするほどひどい","I had a horrible headache yesterday.","昨日はひどい頭痛がしました。"],
+  ["hurt","ger_feel","傷つける・痛む","古フランス語 hurter(ぶつかる) → 体や心にズキンと痛みを与える","My back hurts after a long shift.","長い勤務の後は腰が痛みます。"],
+  ["identical","ical","まったく同じの・同一の","ラテン語 idem(同じ) + -ical(〜の・に関する) → 瓜二つで区別がつかないほど同じ","These two bags look identical.","この2つのバッグはまったく同じに見えます。"],
+  ["image","form","画像・像・印象・イメージ","ラテン語 imago(写し・肖像) → 目や頭の中に浮かぶ姿や印象","He has a very positive image.","彼はとても良い印象を持たれています。"],
+  ["imagine","form","想像する・思い描く","image(像) + -ine(動詞化・〜にする) → 頭の中で絵を描くように思い浮かべる","Can you imagine living in Boston?","ボストンで暮らすのを想像できますか？"],
+  ["immigration","mov","入国管理・移住・移民","im-(中へ) + migr(移動する) + -ation(こと・行為) → 外国から国の中へ入ってくること","The immigration line was short today.","今日の入国審査の列は短かったです。"],
+  ["impression","press","印象・感銘","im-(中へ) + press(押す) + -ion(こと・跡) → 相手の心にギュッと押しつけられた跡","She made a great first impression.","彼女は素晴らしい第一印象を与えました。"],
+  ["impressive","press","印象的な・見事な","im-(中へ) + press(押す) + -ive(〜な性質) → 心に深く刻まれるほど見事な","Your English progress is impressive.","あなたの英語の上達は目覚ましいですね。"],
+  ["improve","prob","改善する・上達する","im-(中に) + prov(利益・良い状態にする) → 以前より良い状態へ高める","Daily practice will improve your skills.","毎日の練習でスキルが上達します。"],
+  ["impurities","loan","不純物・汚れ","im-(否定) + pure(純粋な) + -ities(性質・複数) → 純粋さを損なう混ざりもの","This filter removes impurities from water.","このフィルターは水の不純物を取り除きます。"],
+  ["inclusion","clud","含めること・包含・受容","in-(中へ) + clus(閉じる) + -ion(こと・状態) → 枠の中へ一緒に迎え入れること","We value diversity and inclusion.","私たちは多様性と包摂を大切にします。"],
+  ["incredible","cred","信じられない・素晴らしい","in-(否定) + cred(信じる) + -ible(〜できる) → 現実とは思えないほどすごい","The view from Mt. Fuji is incredible.","富士山からの眺めは信じられないほど素晴らしい。"],
+  ["incredibly","cred","信じられないほど・ものすごく","incredible(信じられない) + -ly(〜な程度で) → 驚くほど非常に","That ramen was incredibly delicious!","あのラーメンは信じられないほど美味しかった！"],
+  ["indeed","act","確かに・本当に","in(中に) + deed(行為・事実) → 実際の事実として間違いなく","It was indeed a very busy day.","本当にとても忙しい一日でした。"],
+  ["individual","divid","個人の・個々の・個人","in-(否定) + divid(分ける) + -ual(〜の性質) → これ以上分けられない最小の単位＝個人","We respect each individual opinion.","私たちは一人ひとりの意見を尊重します。"],
+  ["industry","struct","産業・業界・勤勉","indu-(中に) + struct(築く) + -y(こと・活動) → コツコツと価値を築き上げる産業","The tourism industry is growing fast.","観光産業は急速に成長しています。"],
+  ["innocent","noc","無実の・無邪気な","in-(否定) + noc(害する) + -ent(〜な状態) → 誰も傷つけていない潔白な状態","He proved that he was innocent.","彼は自分が無実であることを証明しました。"],
+  ["insane","ger_feel","正気でない・常軌を逸した・ヤバい","in-(否定) + sane(健康な・正気の) → 頭がおかしいほど極端な","The traffic today is totally insane!","今日の渋滞はまったく尋常じゃない！"],
+  ["integrate","ger_act","統合する・溶け込ませる","ラテン語 integer(完全な・傷のない) + -ate(〜にする) → バラバラの要素を1つの完全体にまとめる","We will integrate the two systems.","2つのシステムを統合する予定です。"],
+  ["interest","sent","興味・関心・利子・利益","inter-(間に) + est(存在する) → 自分と相手の間に存在して関わること","I have a strong interest in law.","私は法律に強い関心があります。"],
+  ["interested","sent","興味を持っている","interest(興味) + -ed(〜された状態) → 心を引きつけられている状態","Are you interested in Japanese history?","日本の歴史に興味はありますか？"],
+  ["international","nat","国際的な","inter-(間に) + nat(国・生まれる) + -ional(〜の・に関する) → 国と国との間をつなぐ","Narita is an international airport.","成田は国際空港です。"],
+  ["interpret","preci","通訳する・解釈する","inter-(間に) + pret(価格・取引) → 2者の間に立って意味や価値を橋渡しする","Can you interpret this Japanese phrase?","この日本語の表現を通訳してもらえますか？"],
+  ["interrupt","rupt","邪魔する・中断させる","inter-(間に) + rupt(壊す) → 話や作業の間に割って入って途切れさせる","Sorry to interrupt your conversation.","お話の途中で邪魔してすみません。"],
+  ["intersection","sect","交差点","inter-(間に) + sect(切る) + -ion(こと・場所) → 道路と道路が互いに横切り交わる場所","Turn right at the next intersection.","次の交差点を右に曲がってください。"],
+  ["introduce","duc","紹介する・導入する","intro-(中へ) + duce(導く) → 人の輪や場の中へ導き入れる","Let me introduce myself.","自己紹介させてください。"],
+  ["jewelry","loan","宝石類・ジュエリー","jewel(宝石・喜び) + -ry(集合・類) → 身を飾る宝石やアクセサリー類","She rarely wears expensive jewelry.","彼女は高価な宝石を滅多につけません。"],
+  ["joy","grat","喜び・楽しみ","ラテン語 gaudium(喜び) → 心からパッと湧き上がる嬉しさ","Learning new words brings me joy.","新しい単語を学ぶのは喜びをもたらします。"],
+  ["keep","ger_act","保つ・守る・〜し続ける","古英語 cepan(見張る・保つ) → 手放さずにその状態を維持し続ける","Please keep the change.","お釣りは取っておいてください。"],
+  ["kiln","loan","窯（かま）","ラテン語 culina(台所・火を使う場所) → 陶器やレンガを高温で焼く窯","The pottery is baked in a hot kiln.","陶器は高温の窯で焼かれます。"],
+  ["kindergarten","loan","幼稚園","ドイツ語 Kinder(子どもたち) + Garten(庭) → 子どもたちが育つ庭","The kindergarten is across the street.","幼稚園は通りの向かいにあります。"],
+  ["last","ger_time","最後の・続く・前回の","古英語 lætest(最も遅い) / læstan(足跡をたどって続く)","How long will the meeting last?","会議はどのくらい続きますか？"],
+  ["lately","ly","最近・このごろ","late(遅い→最も今に近い) + -ly(〜な時期に) → 直近のここしばらく","Have you been busy lately?","最近お忙しいですか？"],
+  ["less","ger_time","より少ない・より小さく","古英語 læssa(より小さい) → 基準よりも量や程度が下回る","Try to use less salt in cooking.","料理では塩を控えめにしてみてください。"],
+  ["let","ger_act","〜させる・許す","古英語 lætan(妨げずに許す) → 相手が望むまま自由にやらせる","Let me check the map first.","まず地図を確認させてください。"],
+  ["library","leg","図書館","ラテン語 liber(木の皮→本) + -ary(〜の場所) → 本を集めて保管する場所","I study quietly at the library.","私は図書館で静かに勉強します。"],
+  ["like","ger_feel","好きだ・〜のような","古英語 lician(合う・喜ばせる) → 自分の好みや性質にピタッと合う","What kind of music do you like?","どんな音楽が好きですか？"],
+  ["liken","ger_feel","〜にたとえる","like(似ている) + -en(〜にする) → 似たもの同士を結びつけてたとえる","People often liken life to a journey.","人々はよく人生を旅にたとえます。"],
+  ["literacy","scrib","読み書きの能力・リテラシー","ラテン語 littera(文字) + -acy(状態・能力) → 文字や情報を正しく読み解く力","Digital literacy is important today.","今日ではデジタルリテラシーが重要です。"],
+  ["little","ger_time","小さい・少しの・ほとんど〜ない","古英語 lytel(小さい) → 量やサイズがごくわずか","Wait a little longer, please.","もう少しだけお待ちください。"],
+  ["lizard","loan","トカゲ","ラテン語 lacerta(トカゲ) → 素早く走る爬虫類","I saw a small lizard in the yard.","庭で小さなトカゲを見ました。"],
+  ["local","situ","地元の・地域の","loc(場所) + -al(〜の) → 特定のその土地に根ざした","I love trying local food when traveling.","旅行中は地元の料理を食べるのが大好きです。"],
+  ["location","situ","場所・位置・立地","loc(場所) + -ation(状態・場所) → 物や建物が置かれている具体的な場所","This hotel has a great location.","このホテルは立地がとても良いです。"],
+  ["logistics","leg","物流・ロジスティクス","フランス語 loger(宿営させる) + -ics(技術・学問) → 物資の輸送や段取りを管理する仕組み","He works in the logistics industry.","彼は物流業界で働いています。"],
+  ["lose","ger_act","失う・負ける・（道に）迷う","古英語 losian(解き放たれて消える) → 手元から離れてなくなる","Be careful not to lose your passport.","パスポートをなくさないよう気をつけて。"],
+  ["lost","ger_act","道に迷った・失われた","lose(失う)の過去分詞 → 進むべき道を見失った状態","Excuse me, I think I am lost.","すみません、道に迷ったようです。"],
+  ["loud","ger_life","（音が）大きい・うるさい","古英語 hlud(よく響く音) → 耳に強く響くほど音量が大きい","The music is a bit too loud.","音楽が少し大きすぎます。"],
+  ["luxury","loan","贅沢・高級品","ラテン語 luxus(過剰・豪華) + -ry(状態・もの) → 必要以上の豊かさや高級感","Staying at a hot spring is a luxury.","温泉に泊まるのは贅沢なひとときです。"],
+  ["mad","ger_feel","怒った・夢中な・正気でない","古英語 gemæd(気が狂った) → 感情が沸騰して我を忘れた状態","Don't be mad at me.","私に怒らないでください。"],
+  ["mainly","ly","主に・大部分は","main(主要な・強い) + -ly(〜な方法で) → 中心となる部分として","I work mainly in Ichikawa City.","私は主に市川市で働いています。"],
+  ["maintenance","ten","維持・整備・メンテナンス","main(手) + ten(保つ) + -ance(こと・状態) → 手を加えて良い状態を保ち続けること","Regular car maintenance is essential.","定期的な車の整備は欠かせません。"],
+  ["majority","ger_time","大多数・過半数","major(より大きい) + -ity(状態・割合) → 全体の半分を超える大きな割合","The majority of people use trains.","大多数の人は電車を利用します。"],
+  ["make","ger_act","作る・〜させる","古英語 macian(こねて形作る) → 手を加えて新しい状態を生み出す","I will make some coffee for us.","私たちのためにコーヒーを淹れますね。"],
+  ["married","ger_life","結婚している","ラテン語 maritus(夫) + -ed(〜された状態) → 夫婦として結ばれている状態","How long have you been married?","結婚してどのくらいになりますか？"],
+  ["math","loan","数学・算数","ギリシャ語 mathema(学ぶこと) → 計算や論理を学ぶ学問","She is very good at math.","彼女は数学がとても得意です。"],
+  ["matter","ger_life","問題・事柄・重要である","ラテン語 materia(材料・実体) → 中身があって無視できない重要なこと","It doesn't matter at all.","まったく問題ありませんよ。"],
+  ["mean","ger_feel","意味する・つもりである・意地悪な","古英語 mænan(意図する) / gemæne(平凡・卑しい)","What does this English word mean?","この英単語はどういう意味ですか？"],
+  ["meditate","med","瞑想する・深く考える","med(量る・静かに考える) + -ate(〜する) → 心を静めて内面を見つめる","I meditate for ten minutes every day.","毎日10分間瞑想します。"],
+  ["meditating","med","瞑想すること（動名詞）","meditate(瞑想する) + -ing(〜すること) → 今まさに目を閉じて瞑想する動作","I feel calm after meditating.","瞑想した後は心が落ち着きます。"],
+  ["meditation","med","瞑想・黙想","meditate(瞑想する) + -ion(こと・状態) → 瞑想という習慣や概念","Meditation helps reduce daily stress.","瞑想は日々のストレスを減らすのに役立ちます。"],
+  ["membership","person","会員資格・メンバーシップ","member(一員) + -ship(身分・資格) → クラブや組織の一員である資格","I renewed my gym membership.","ジムの会員資格を更新しました。"],
+  ["memorize","mem","暗記する・記憶する","memor(記憶) + -ize(〜化する) → 意識して頭の中にしっかり刻み込む","I use memory palaces to memorize laws.","法律を暗記するために場所法を使います。"],
+  ["mention","mem","言及する・ちょっと触れる","ment(心・思い出す) + -ion(こと・行為) → 会話の中で軽く口に出すこと","Did he mention the meeting time?","彼は会議の時間について触れましたか？"],
+  ["meteorite","loan","隕石","ギリシャ語 meteoros(空高くにある) + -ite(鉱物・石) → 空から落ちてきた石","We saw a huge meteorite at the museum.","博物館で巨大な隕石を見ました。"],
+  ["might","poss","〜かもしれない・力","may(力がある)の過去形 → 控えめな可能性を表す","It might rain later this afternoon.","今日の午後は雨が降るかもしれません。"],
+  ["mind","mem","心・精神・気にする","古英語 gemynd(記憶・心) → 思考や感情が働く頭の中","Would you mind opening the door?","ドアを開けていただいてもよろしいですか？"],
+  ["miserable","ger_feel","惨めな・とてもつらい","ラテン語 miser(哀れな) + -able(〜な性質) → 心が沈みきってつらい状態","Cold rain makes me feel miserable.","冷たい雨は惨めな気分にさせます。"],
+  ["miss","mit","逃す・恋しく思う・ミス","古英語 missan(的を外す) → 狙ったものや大事な人に届かない","Hurry up, or we will miss the train.","急がないと電車に乗り遅れますよ。"],
+  ["misuse","ger_act","悪用する・誤用する","mis-(誤って) + use(使う) → 本来の目的と違う悪い使い方をする","Please report any misuse of the card.","カードの不正利用があれば報告してください。"],
+  ["most","ger_time","最も・大部分の","古英語 mæst(最大の) → 一番多い・一番高い程度","Most tourists visit Senso-ji Temple.","ほとんどの観光客は浅草寺を訪れます。"],
+  ["mostly","ly","大部分は・主に","most(大部分) + -ly(〜な程度で) → おおよそほとんどの部分で","The weather was mostly sunny today.","今日の天気はほとんど晴れでした。"],
+  ["motivate","mov","やる気を起こさせる・動機づける","mot(動かす) + -ive(〜な性質) + -ate(〜にする) → 人の心を前へ動かすスイッチを入れる","Clear goals motivate me to study.","明確な目標が勉強のやる気を引き出します。"],
+  ["mysterious","ous","神秘的な・不思議な","mystery(秘密・謎) + -ous(〜で満ちた) → 謎めいていて引き込まれる","There is a mysterious light in the sky.","空に不思議な光が見えます。"],
+  ["naturally","nat","自然に・当然ながら","nat(生まれつき) + -ural(〜の性質) + -ly(〜な方法で) → 無理なく生まれ持った流れのままに","Speak naturally and don't be nervous.","緊張せず自然に話してください。"],
+  ["nearby","ger_time","近くの・すぐそばに","near(近い) + by(そばに) → 手の届くほどすぐ近くに","Is there a good cafe nearby?","この近くに良いカフェはありますか？"],
+  ["nearly","ly","ほとんど・もう少しで","near(近い) + -ly(〜な程度で) → 目標のすぐ手前まで迫って","It is nearly seven o'clock.","もうすぐ7時です。"],
+  ["neat","ger_feel","きちんとした・清潔な・すごい","ラテン語 nitidus(輝く・きれいな) → 余計なものがなく整頓された","He always keeps his car neat.","彼はいつも車をきれいに保っています。"],
+  ["negative","neg","否定的な・消極的な・マイナスの","neg(否定する) + -ative(〜な性質) → NOと打ち消す・後ろ向きな性質","Try not to have negative thoughts.","ネガティブな考えを持たないようにしよう。"],
+  ["neither","neg","どちらも〜ない","ne(ない) + either(どちらか) → 2つの選択肢を両方とも否定","Neither road is fast right now.","今はどちらの道も早くありません。"],
+  ["nervous","ous","緊張した・不安な","nerve(神経・筋) + -ous(〜で満ちた) → 神経がピンと張り詰めている状態","I always feel nervous before a speech.","スピーチの前はいつも緊張します。"],
+  ["never","neg","決して〜ない・一度も〜ない","ne(ない) + ever(かつて) → どの時点をとっても一度もない","I have never been to Boston.","私はボストンに行ったことがありません。"],
+  ["nevertheless","neg","それにもかかわらず","never(決して) + the + less(少なくない) → 前の事情があっても少しも減らず","It rained; nevertheless, we enjoyed it.","雨でしたが、それでも楽しみました。"],
+  ["nope","neg","ううん・いや（Noの口語）","no(いいえ)を口を閉じて言い切るくだけた表現","Are you tired? Nope, I'm fine!","疲れた？ ううん、大丈夫だよ！"],
+  ["nursery","ger_life","保育園・託児所・苗床","nurse(育てる) + -ery(〜する場所) → 小さな命を大切に育てる場所","She picks up her child at the nursery.","彼女は保育園に子どもを迎えに行きます。"],
+  ["occasion","cad","機会・行事・特別な場合","oc-(〜へ) + cas(落ちる・起こる) + -ion(こと・時) → ちょうど良い巡り合わせの機会","We save this wine for a special occasion.","このワインは特別な日のために取ってあります。"],
+  ["occasionally","cad","時々・たまに","occasion(機会) + -al(〜の) + -ly(〜な方法で) → 折に触れてたまに","I occasionally go to a sauna.","私はたまにサウナに行きます。"],
+  ["occupied","cept","使用中の・占められている","oc-(完全に) + cup(つかむ) + -ied(〜された状態) → すでに誰かに押さえられている","Sorry, this seat is occupied.","すみません、この席は塞がっています。"],
+  ["offer","fer","提供する・申し出る","of-(〜に向かって) + fer(運ぶ) → 相手に向かって差し出す","We offer free Wi-Fi in this car.","この車内では無料Wi-Fiを提供しています。"],
+  ["official","fac","公式の・公の・役人","of-(〜へ) + fic(なす→務め) + -ial(〜の・に関する) → 公の職務や正式な立場に関する","Please check the official website.","公式サイトをご確認ください。"],
+  ["once","ger_time","一度・かつて・〜するとすぐに","one(一つ) + -ce(副詞化・〜回) → たった一回だけ","I have been to Kyoto once.","京都には一度行ったことがあります。"],
+  ["oppression","press","抑圧・圧政・重苦しさ","op-(〜に対して) + press(押す) + -ion(こと・状態) → 上から力で押さえつけること","People fought against oppression.","人々は抑圧に対して戦いました。"],
+  ["option","opt","選択肢・オプション","opt(選択する) + -ion(こと・もの) → 自由に選べる道や項目","Taking the highway is a good option.","高速道路を使うのは良い選択肢です。"],
+  ["originality","orig","独創性・オリジナリティ","orig(始まり・根源) + -inal(〜の) + -ity(性質) → 誰の真似でもない自分発の個性","Her work is full of originality.","彼女の作品は独創性に満ちています。"],
+  ["overlook","spect","見落とす・見下ろす・大目に見る","over(上を越えて) + look(見る) → 上からスーッと見過ごしてしまう","Don't overlook this small detail.","この小さな詳細を見落とさないでください。"],
+  ["overwhelmed","ger_feel","圧倒された・参ってしまった","over(覆い尽くす) + whelm(波がかぶさる) + -ed(〜された状態) → 大きな波に飲み込まれるほど圧倒","I felt overwhelmed by the workload.","仕事量に圧倒されてしまいました。"],
+  ["owe","ger_act","借りがある・恩がある","古英語 agan(所有する→返す義務がある) → 相手から受けた恩やお金を負っている","I owe you a big thank you.","あなたには大きな感謝の借りがあります。"],
+  ["own","ger_act","自分自身の・所有する","古英語 agen(所有されている) → 他の誰でもない自分だけのもの","I wash my own car on days off.","休みの日は自分の車を洗います。"],
+  ["owner","ger_act","所有者・オーナー","own(所有する) + -er(〜する人) → その店や物の持ち主","The shop owner is very friendly.","その店のオーナーはとても気さくです。"],
+  ["pack","ger_act","荷造りする・詰める・包み","中低ドイツ語 pak(束・包み) → 袋や鞄にギュッと詰め込む","I need to pack my bag tonight.","今夜荷造りをする必要があります。"],
+  ["painful","ful","痛い・つらい・苦痛な","pain(痛み) + -ful(〜で満ちた) → 体や心の痛みでいっぱいの","That was a painful memory.","それはつらい思い出でした。"],
+  ["parrot","loan","オウム・インコ","古フランス語 perrot(ピエールの愛称) → 人の言葉を真似る陽気な鳥","The parrot said hello to us.","そのオウムは私たちにこんにちはと言いました。"],
+  ["participate","part","参加する","part(部分) + cip(つかむ) + -ate(〜する) → 一部の役割をつかみ取って加わる","Many people will participate in the event.","多くの人がそのイベントに参加します。"],
+  ["particular","part","特定の・特別な・こだわりの強い","part(部分) + -icular(小さい・〜の) → 全体から抜き出した特定のひとつ","Do you have any particular preference?","何か特別なご希望はありますか？"],
+  ["party","part","パーティー・政党・当事者・一行","part(分ける→集まり) + -y(集団・もの) → 目的を共にする人々の集まり","How many people are in your party?","何名様のご一行ですか？"],
+  ["paternalistic","person","父権主義的な・過保護な","pater(父) + -nal(〜の) + -istic(〜主義の) → 父親が子に干渉するように世話を焼きすぎる","The rule felt a bit paternalistic.","そのルールは少し過保護に感じました。"],
+  ["pathetic","ger_feel","哀れな・情けない","ギリシャ語 pathos(苦しみ・感情) + -etic(〜の性質) → 見るに堪えず同情を誘うほど情けない","That was a pathetic excuse.","それは本当に情けない言い訳だった。"],
+  ["peaceful","ful","平和な・穏やかな","peace(平和・安らぎ) + -ful(〜で満ちた) → 争いがなく穏やかさで満ちた","The park is very peaceful in the morning.","朝の公園はとても穏やかです。"],
+  ["peer","par","同輩・同僚・仲間・じっと見る","ラテン語 par(等しい) → 年齢や立場が同じレベルの仲間","He is respected by his peers.","彼は同僚たちから尊敬されています。"],
+  ["perfect","fac","完璧な・完全な","per-(完全に) + fect(作る) → 隅々まで完全に作り上げられた","Practice makes perfect.","継続して練習すれば完璧になります。"],
+  ["performance","form","演技・演奏・成績・性能","per-(完全に) + form(形作る) + -ance(こと・結果) → 最後までやり遂げた結果や舞台","The band gave a great performance.","そのバンドは素晴らしい演奏をしました。"],
+  ["peril","per","重大な危険・危機","per(試みる・危険を冒す) + -il(こと・状態) → 命や安全が脅かされる差し迫った危険","The climbers were in great peril.","登山者たちは大きな危険にさらされていました。"],
+  ["permission","mit","許可・認可","per-(完全に) + miss(送る・通す) + -ion(こと) → 関所を完全に通り抜けさせること","You need permission to park here.","ここに駐車するには許可が必要です。"],
+  ["personal","person","個人的な・私的な","person(人・仮面) + -al(〜の) → 組織ではなく個人に関わる","This is just my personal opinion.","これはあくまで私個人の意見です。"],
+  ["personally","ly","個人的には・直接","personal(個人的な) + -ly(〜な立場で) → 他の人ではなく自分個人としては","Personally, I prefer quiet places.","個人的には、静かな場所が好きです。"],
+  ["personnel","person","人事部・全職員","person(人) + -nel(集合・人員) → 組織で働く人々全体や人事部門","Contact the personnel department.","人事部に連絡してください。"],
+  ["pick","ger_act","選ぶ・摘む・拾う","古英語 pician(つつく・選び取る) → たくさんの中からヒョイと選ぶ","Please pick any seat you like.","お好きな席をどれでも選んでください。"],
+  ["possible","poss","可能な・あり得る","poss(力がある) + -ible(〜できる) → 実現できる力がある","We will do everything possible.","私たちはできる限りのことをします。"],
+  ["potential","poss","潜在的な・可能性","pot(力がある) + -ential(〜の性質) → 今はまだ隠れているが将来発揮できる力","This area has great business potential.","この地域には大きなビジネス可能性があります。"],
+  ["pottery","loan","陶芸・陶器","pot(壺) + -ery(場所・製品) → 粘土を焼いて作る器や陶芸","Mashiko is famous for its pottery.","益子は陶器で有名です。"],
+  ["practice","act","練習・実践・練習する","ギリシャ語 prassein(行う) + -ice(こと・習慣) → 頭で考えるだけでなく実際に行うこと","Daily practice makes a big difference.","毎日の練習が大きな違いを生みます。"],
+  ["prefer","fer","〜の方を好む","pre-(前に) + fer(運ぶ) → 複数の選択肢からお気に入りを前に持ってくる","I prefer tea over coffee.","コーヒーより紅茶の方が好きです。"],
+  ["pregnant","nat","妊娠している","pre-(前に) + gn(生まれる) + -ant(〜な状態) → 赤ちゃんが生まれる前の状態にある","Drive gently; the passenger is pregnant.","乗客が妊娠中なので優しく運転して。"],
+  ["prepare","par","準備する・用意する","pre-(前もって) + par(準備する・整える) → 事前にしっかり段取りする","Let's prepare for tomorrow's trip.","明日の旅行の準備をしましょう。"],
+  ["presentation","sent","発表・プレゼンテーション","pre-(前に) + sent(存在させる) + -ation(こと) → 聴衆の前に資料や考えを差し出すこと","Her presentation was very clear.","彼女のプレゼンはとても分かりやすかった。"],
+  ["preservation","serv","保存・保護・維持","pre-(前もって) + serv(守る・保つ) + -ation(こと) → 傷まないよう元の状態を保つこと","Food preservation is key in summer.","夏場は食品の保存が大切です。"],
+  ["press","press","押す・圧迫する・報道機関","press(押す) → 指や機械でグッと押しつける、または活版印刷→報道","Press this button to open the door.","ドアを開けるにはこのボタンを押してください。"],
+  ["pressure","press","圧力・プレッシャー","press(押す) + -ure(状態・力) → 物理的・精神的にグッと押される力","Don't put too much pressure on yourself.","自分にプレッシャーをかけすぎないで。"],
+  ["presume","sum","推定する・〜だと思う","pre-(前もって) + sum(取る) → 証拠や常識から前もってそうだと見なす","I presume you know the way.","道はご存じだとお見受けします。"],
+  ["pretend","tend","〜のふりをする","pre-(前に) + tend(伸ばす・張る) → 本心を隠す幕を前に張って見せかける","Don't pretend you didn't hear me.","聞こえなかったふりをしないでください。"],
+  ["prevent","ven","防ぐ・妨げる","pre-(前に) + vent(来る) → 悪いことが起きる前に先回りして止める","Seatbelts help prevent serious injury.","シートベルトは重傷を防ぐのに役立ちます。"],
+  ["previous","ous","前の・以前の","pre-(前に) + via(道) + -ous(〜の性質) → 今の道の一つ手前にあった","The previous driver left a note.","前の運転手がメモを残していました。"],
+  ["problem","ject","問題・課題","pro-(前に) + blem(投げる) → 目の前に投げ出された解決すべき課題","No problem at all!","まったく問題ありませんよ！"],
+  ["procedure","ced","手続き・手順","pro-(前へ) + ced(進む) + -ure(こと・仕組み) → 決まった順番で前へ進める手続き","Please follow the standard procedure.","標準的な手続きに従ってください。"],
+  ["product","duc","製品・産物","pro-(前へ) + duct(導き出す) → 工夫して世の中へ生み出された品","This is a popular local product.","これは人気の地元特産品です。"],
+  ["productivity","duc","生産性","product(生み出す) + -ive(〜な性質) + -ity(度合い・力) → 時間あたりに成果を生み出す力","Good sleep improves your productivity.","良い睡眠は生産性を高めます。"],
+  ["project","ject","計画・プロジェクト・投影する","pro-(前へ) + ject(投げる) → 未来に向かって計画を投げ描く","We finished the project on time.","私たちは時間通りにプロジェクトを終えました。"],
+  ["promise","mit","約束・約束する・見込み","pro-(前もって) + mis(送る) → 未来に向けて自分の言葉を送り出す","He always keeps his promise.","彼はいつも約束を守ります。"],
+  ["pronunciation","spond","発音","pro-(公に前へ) + nunci(告げる) + -ation(こと) → 言葉を声に出してはっきり発すること","Your English pronunciation is great.","あなたの英語の発音は素晴らしいですね。"],
+  ["proof","prob","証拠・証明","prob(試す・確かめる) → テストを経て間違いないと裏づけるもの","Do you have proof of purchase?","購入の証明（レシート等）はありますか？"],
+  ["properly","ly","適切に・きちんと","proper(本来の・適切な) + -ly(〜な方法で) → あるべき正しいやり方で","Please wear your seatbelt properly.","シートベルトを正しく着用してください。"],
+  ["protect","tect","守る・保護する","pro-(前に) + tect(覆う) → 危険から守るため前に立って覆いかぶさる","This law protects consumers.","この法律は消費者を守ります。"],
+  ["protection","tect","保護・防衛","pro-(前に) + tect(覆う) + -ion(こと・状態) → 危険からしっかり守ること","Sunscreen gives good UV protection.","日焼け止めは紫外線対策になります。"],
+  ["prove","prob","証明する・〜と判明する","prob(試す・確かめる) → 事実や正しさをはっきり示す","Can you prove that it is true?","それが本当だと証明できますか？"],
+  ["provide","divid","提供する・用意する","pro-(前もって) + vid(見る) → 先を見越して必要なものを用意し与える","This hotel provides free breakfast.","このホテルは無料朝食を提供しています。"],
+  ["public","person","公共の・公の・大衆","ラテン語 populus(人々) + -ic(〜の) → 特定の個人ではなくみんなに開かれた","Public transit is very punctual in Japan.","日本の公共交通機関はとても時間に正確です。"],
+  ["punctual","ger_time","時間を厳守する・時間通りの","ラテン語 punctum(点) + -al(〜の性質) → 決まった時刻の一点にピタッと合わせる","Japanese trains are famously punctual.","日本の電車は時間厳守で有名です。"],
+  ["punish","preci","罰する・懲らしめる","ラテン語 punire(罰する・代償を払わせる) + -ish(〜する) → ルール違反に償いをさせる","The law punishes drunk driving.","法律は飲酒運転を厳しく罰します。"],
+  ["quickly","ly","素早く・すぐに","quick(生き生きした・速い) + -ly(〜な方法で) → サッと時間をかけずに","Please come back as quickly as possible.","できるだけ早く戻ってきてください。"],
+  ["quiet","ger_feel","静かな・穏やかな","ラテン語 quies(休息・静けさ) → 音がなく心が落ち着く静けさ","This neighborhood is very quiet at night.","この辺りは夜とても静かです。"],
+  ["quit","ger_act","辞める・やめる","ラテン語 quietus(自由になった・終えた) → 義務や習慣から手を引く","He decided to quit smoking.","彼は禁煙することに決めました。"],
+  ["quite","ger_time","かなり・まったく","quit(完全に解放された) → 十分に・かなりの程度で","The traffic is quite heavy this morning.","今朝は渋滞がかなりひどいです。"],
+  ["raise","ger_act","上げる・育てる・提起する","古ノルド語 reisa(立ち上がらせる) → 下から上へグッと持ち上げる","Please raise your hand if you agree.","賛成の方は手を挙げてください。"],
+  ["rarely","ly","めったに〜ない","rare(まばらな・珍しい) + -ly(〜な頻度で) → ごくまれにしか起きない","It rarely snows heavily in Funabashi.","船橋でドカ雪が降ることはめったにありません。"],
+  ["real","real","本物の・現実の","ラテン語 res(物・実体) + -al(〜の) → 想像ではなく実体のある本物の","Is that a real diamond?","それは本物のダイヤモンドですか？"],
+  ["realize","real","気づく・悟る・実現する","real(現実) + -ize(〜にする) → 頭の中で事実としてハッキリ現実化する","I didn't realize it was so late.","こんなに遅い時間だと気づきませんでした。"],
+  ["really","real","本当に・実に","real(本物の) + -ly(〜な程度で) → 嘘偽りなく実際に","I really enjoyed the movie.","その映画を本当に楽しみました。"],
+  ["recognize","know","見覚えがある・認識する・認める","re-(再び) + cogn(知る) + -ize(〜する) → 前に知っていたものを再び見抜く","I didn't recognize him at first.","最初は彼だと気づきませんでした。"],
+  ["recreate","cre","再現する・作り直す","re-(再び) + cre(生み出す) + -ate(〜する) → 元の姿をもう一度新しく作り出す","They recreated the old townscape.","彼らは昔の街並みを再現しました。"],
+  ["refreshed","ger_feel","リフレッシュした・すっきりした","re-(再び) + fresh(新鮮な) + -ed(〜された状態) → 疲れが取れて新しく元気になった","I feel refreshed after the sauna.","サウナの後はとてもすっきりします。"],
+  ["refuse","fus","断る・拒否する","re-(後ろへ) + fus(注ぐ・返す) → 差し出されたものを突き返す","He politely refused the offer.","彼はその申し出を丁寧に断りました。"],
+  ["regard","spect","見なす・敬意・点","re-(何度も) + guard(見守る) → しっかり目を向けて評価・尊重する","I regard him as a close friend.","私は彼を親しい友人だと思っています。"],
+  ["regarding","spect","〜に関して","regard(目を向ける) + -ing(〜しながら・関して) → ある事柄に焦点を当てて言うと","I'm calling regarding your reservation.","ご予約の件でお電話しております。"],
+  ["region","reg","地域・地方","reg(まっすぐ線を引く・支配する) + -ion(領域・場所) → 線引きされた広いエリア","This region is famous for pears.","この地域は梨で有名です。"],
+  ["regret","ger_feel","後悔する・残念に思う","古フランス語 regreter(嘆く) → 過去の選択を思い返して悔やむ","I regret not studying earlier.","もっと早く勉強しなかったことを後悔しています。"],
+  ["regulate","reg","規制する・調整する","reg(まっすぐにする・定規) + -ulate(〜にする) → ルールという定規で整え規制する","The law regulates traffic speed.","法律が車の制限速度を規制しています。"],
+  ["relationship","fer","関係・つながり","re-(戻す) + lat(運ぶ) + -ion(こと) + -ship(状態・関係) → 互いに気持ちや関わりを運び合う関係","Trust is key in any relationship.","どんな関係においても信頼が鍵です。"],
+  ["relax","solv","くつろぐ・緩める","re-(再び) + lax(緩める) → 緊張した糸をフッと緩めてくつろぐ","I listen to jazz to relax.","リラックスするためにジャズを聴きます。"],
+  ["relaxing","solv","リラックスできる・くつろげる","relax(くつろぐ) + -ing(〜させる性質) → 心をほぐしてくれるような","Taking a warm bath is so relaxing.","温かいお風呂に入るととてもくつろげます。"],
+  ["reliable","nect","頼りになる・信頼できる","re-(しっかり) + ly(結ぶ) + -able(〜できる) → 安心して身を預けられる","She is a very reliable partner.","彼女はとても頼りになるパートナーです。"],
+  ["relieve","ger_feel","和らげる・安心させる","re-(再び) + lev(軽くする・持ち上げる) → 重荷を持ち上げてホッとさせる","Good news relieved my anxiety.","良い知らせで不安が和らぎました。"],
+  ["remain","sta","残る・〜のままである","re-(後ろに) + main(留まる) → 変わらずその場に留まり続ける","Please remain seated until we stop.","停車するまで座ったままでお待ちください。"],
+  ["remember","mem","覚えている・思い出す","re-(再び) + memor(記憶) → 心の引き出しから再び呼び起こす","I remember visiting this park.","この公園を訪れたのを覚えています。"],
+  ["remove","mov","取り除く・脱ぐ","re-(離れて) + mov(動かす) → 元の位置から動かして取り去る","Please remove your shoes here.","ここで靴を脱いでください。"],
+  ["repair","par","修理する・修繕","re-(再び) + pair(整える・準備する) → 壊れたものを再び使える状態に整える","They will repair the road tomorrow.","明日その道路を修理する予定です。"],
+  ["repetition","ger_act","繰り返し・反復","re-(再び) + pet(求める・向かう) + -ition(こと・行為) → 何度も同じ行動を繰り返すこと","Repetition is the key to memory.","反復こそが記憶の鍵です。"],
+  ["report","fer","報告する・報告書","re-(戻って) + port(運ぶ) → 現場の情報を持ち帰って伝える","Please report the issue right away.","その問題はすぐに報告してください。"],
+  ["require","quir","必要とする・要求する","re-(強く) + quir(求める) → 不可欠なものとして強く求める","This job requires a special license.","この仕事には特別な資格が必要です。"],
+  ["resource","ger_life","資源・情報源・頼みの綱","re-(再び) + source(湧き出る泉) → 何度でも湧き出て支えてくれる資源","This website is a great study resource.","このサイトは素晴らしい学習リソースです。"],
+  ["respond","spond","返答する・反応する","re-(返して) + spond(約束する・応える) → 相手の働きかけに言葉を返す","He didn't respond to my email.","彼は私のメールに返事をしませんでした。"],
+  ["responsibility","spond","責任・責務","responsible(責任がある) + -ity(性質・義務) → 自分の行動にしっかり応える義務","Driving carries a big responsibility.","運転には大きな責任が伴います。"],
+  ["responsible","spond","責任がある・頼りになる","re-(返して) + spond(応える) + -ible(〜できる) → 結果に対して説明し応えられる","Who is responsible for this project?","このプロジェクトの責任者は誰ですか？"],
+  ["return","vert","戻る・返す・帰還","re-(元へ) + turn(回る) → ぐるっと回って元の場所へ戻る","I will return the book tomorrow.","明日その本を返却します。"],
+  ["ridiculous","ous","ばかげた・滑稽な","ラテン語 ridere(笑う) + -ous(〜で満ちた) → 真面目に取り合えず笑い飛ばすほどばかげた","That price is totally ridiculous!","その値段はまったくばかげている！"],
+  ["roast","ger_life","焼く・焙煎する","古フランス語 rostir(火で炙る) → 直火やオーブンで香ばしく焼く","I love the smell of roasted coffee.","焙煎したコーヒーの香りが大好きです。"],
+  ["routine","cur","日課・決まりきった手順","route(道) + -ine(〜の性質・習慣) → 毎日決まった道を辿るような習慣","Washing my car is my day-off routine.","洗車は私の休日の日課です。"],
+  ["rule","reg","規則・ルール・支配する","reg(まっすぐにする定規) → 皆が守るべきまっすぐな基準","Please follow the traffic rules.","交通ルールを守ってください。"],
+  ["sake","ger_feel","ため・目的（for the sake of）","古英語 sacu(理由・事柄) → 誰かや何かの利益・目的のため","I did it for your sake.","あなたのためにそれをしました。"],
+  ["sardine","loan","イワシ","ラテン語 sardina(サルデーニャ島の魚) → 群れで泳ぐ小魚","Grilled sardines are very tasty.","焼きイワシはとても美味しいです。"],
+  ["scallop","loan","ホタテ貝","古フランス語 escalope(殻) → 扇形の美しい殻を持つ貝","Hokkaido is famous for fresh scallops.","北海道は新鮮なホタテで有名です。"],
+  ["scared","terr","怖がっている・怯えた","古ノルド語 skirra(驚かせる) + -ed(〜された状態) → びっくりして心がすくんでいる状態","Don't be scared to make mistakes.","間違いを怖がらないでください。"],
+  ["scene","loan","場面・現場・景色","ギリシャ語 skene(舞台の幕・テント) → 出来事が起きている舞台や現場","Police arrived at the crime scene.","警察が事件現場に到着しました。"],
+  ["screwed","ger_act","台無しになった・詰んだ（口語）","screw(ネジで締め上げる) + -ed(〜された状態) → 逃げ場なく追い詰められて終わった状態","I forgot my wallet! I'm screwed.","財布を忘れた！ もう終わりだ。"],
+  ["seaweed","ger_life","海藻・海苔","sea(海) + weed(草) → 海の中に生える食用などの草","Add some seaweed to the miso soup.","味噌汁にワカメを少し入れてください。"],
+  ["second","ger_time","2番目の・秒・支持する","ラテン語 secundus(後に続く) → 1番目のすぐ後に続くもの","Wait a second, please.","ちょっと待ってください。"],
+  ["section","sect","区分・セクション・部門","sect(切る) + -ion(こと・区画) → 全体を分かりやすく切り分けた一区画","The books are in the law section.","その本は法律コーナーにあります。"],
+  ["sector","sect","部門・分野・セクター","sect(切る) + -or(〜するもの・領域) → 経済や地図を扇形に切り分けた領域","The IT sector is growing rapidly.","IT分野は急速に成長しています。"],
+  ["sell","ger_act","売る・販売する","古英語 sellan(手渡す・与える) → 代金と引き換えに品物を渡す","This shop sells fresh vegetables.","このお店は新鮮な野菜を売っています。"],
+  ["sense","sent","感覚・意味・常識・感じる","sent(感じる) → 五感や心でピピッと感じ取る働き","That makes a lot of sense.","それはとても筋が通っていますね。"],
+  ["serious","ger_feel","真剣な・深刻な・本気の","ラテン語 serius(重い・重大な) + -ous(〜の性質) → 冗談ではなくずっしり重い","Is this a serious problem?","これは深刻な問題ですか？"],
+  ["seriously","ly","真剣に・本当に・マジで","serious(真剣な) + -ly(〜な方法で) → 冗談抜きで本気で","Seriously, thank you so much.","本当に、心からありがとう。"],
+  ["several","part","いくつかの・数人の","ラテン語 separ(切り離された) + -al(〜の) → 2〜3個より多く、いくつか分かれた数","I visited the shrine several times.","その神社には何度か訪れました。"],
+  ["sewage","cur","下水・汚水","古フランス語 essewer(水を抜く) + -age(集合・設備) → 街の汚れた水を流す仕組み","The city improved its sewage system.","市は下水道設備を改善しました。"],
+  ["shoot","ger_act","撃つ・撮影する・シュートする","古英語 sceotan(素早く放つ) → 弾丸やカメラのシャッターをパッと放つ","Can I shoot a quick photo here?","ここで写真を1枚撮ってもいいですか？"],
+  ["should","ger_feel","〜すべきだ・〜のはずだ","shall(義務を負う)の過去形 → 当然そうするのが良いという助言・推量","We should arrive in ten minutes.","10分で到着するはずです。"],
+  ["sidewalk","ger_life","歩道","side(脇・端) + walk(歩く道) → 車道の脇にある歩行者用の道","Please walk on the sidewalk.","歩道を歩いてください。"],
+  ["situation","situ","状況・事態・立場","situ(位置させる) + -ation(状態・こと) → 物事が今どういう位置関係に置かれているか","Let me explain the current situation.","現在の状況を説明させてください。"],
+  ["sleep","ger_life","眠る・睡眠","古英語 slæpan(力が抜ける) → 体と脳の力を抜いて休ませる","I need at least seven hours of sleep.","最低7時間の睡眠が必要です。"],
+  ["smoking","ger_life","喫煙・タバコを吸うこと","smoke(煙) + -ing(〜すること) → 煙を吸い込む行為","Is e-cigarette smoking allowed here?","ここは電子タバコの喫煙は可能ですか？"],
+  ["solution","solv","解決策・解答・溶液","solut(解く・緩める) + -ion(こと・答え) → 絡まった問題を解きほぐす答え","We found a simple solution.","私たちはシンプルな解決策を見つけました。"],
+  ["somehow","some","どういうわけか・どうにかして","some(ある) + how(方法) → 具体的な方法は不明だが何とかして","We will manage it somehow.","どうにかしてやり遂げますよ。"],
+  ["someone","some","誰か","some(ある特定の) + one(人) → 誰かは不明だが実在するある人","Someone left an umbrella in the car.","誰かが車内に傘を忘れました。"],
+  ["something","some","何か","some(ある特定の) + thing(物・事) → はっきりしないが何か一つ","Would you like something warm to drink?","何か温かい飲み物はいかがですか？"],
+  ["sometimes","some","時々・たまに","some(いくつかの) + time(時) + -s(複数) → いつもではないが何度か","I sometimes study at a cafe.","時々カフェで勉強します。"],
+  ["somewhere","some","どこかへ・どこかで","some(ある) + where(場所) → 特定できないがどこかの場所","I dropped my keys somewhere.","どこかで鍵を落としてしまいました。"],
+  ["soon","ger_time","もうすぐ・すぐに","古英語 sona(ただちに) → 今からほとんど間を置かずに","We will arrive at the station soon.","もうすぐ駅に到着します。"],
+  ["sort","part","種類・分類する","ラテン語 sors(くじ・割り当て) → 同じ仲間に分けて並べた種類","What sort of food do you want?","どんな種類の料理が食べたいですか？"],
+  ["sparkling","ger_life","泡立つ・炭酸の・きらめく","spark(火花) + -le(反復・細かく) + -ing(〜する性質) → 火花のようにキラキラ弾ける","Would you like still or sparkling water?","お水はガスなしと炭酸どちらにしますか？"],
+  ["spend","pend","費やす・（お金・時間を）使う","ex-(外へ) + pend(量り払う) → 自分の時間やお金を取り出して使う","I spend an hour reading every day.","毎日1時間を読書に費やしています。"],
+  ["spending","pend","支出・出費","spend(使う) + -ing(〜すること・額) → 出ていくお金の合計","I am trying to cut down on spending.","支出を減らそうと心がけています。"],
+  ["spirits","ger_life","蒸留酒・精神・気分","ラテン語 spiritus(息・魂) + -s(複数) → アルコールを純粋に抽出した『お酒の魂』","They have a wide selection of spirits.","そこは蒸留酒の品揃えが豊富です。"],
+  ["squid","loan","イカ","語源不詳の英語漁師言葉 → スミを吐いて泳ぐ海の生き物","Fresh squid sashimi is delicious.","新鮮なイカの刺身は美味しいです。"],
+  ["stare","ster","じっと見つめる・ジロジロ見る","ster(硬直する・固定する) → 目を動かさず一点に固定して見る","It is rude to stare at people.","人をジロジロ見るのは失礼です。"],
+  ["stargazing","spect","星空観察","star(星) + gaze(うっとり見つめる) + -ing(〜すること) → 夜空の星を見上げ楽しむこと","We went stargazing in the mountains.","山へ星空観察に行きました。"],
+  ["starve","ster","飢える・お腹がペコペコだ","ster(硬直する→冷たく動かなくなる) → 食べ物がなく動けなくなるほど飢える","I'm starving! Let's eat dinner.","お腹ペコペコだ！ 晩ご飯を食べよう。"],
+  ["statement","sta","声明・陳述・明細書","state(述べる・状態) + -ment(こと・文書) → 立場や事実をはっきり公に示した文書","Check your monthly bank statement.","毎月の銀行明細を確認してください。"],
+  ["station","sta","駅・基地・部署","sta(立つ・留まる) + -tion(場所・こと) → 電車や人が立ち止まり集まる場所","Drop me off at Nishi-Funabashi Station.","西船橋駅で降ろしてください。"],
+  ["stereo","ster","ステレオ・立体の","ster(硬直する・立体的な) → 左右のスピーカーから立体的に響く音","This car has a great stereo system.","この車には素晴らしいステレオがついています。"],
+  ["still","sta","まだ・静止した・蒸留器","古英語 stille(動かない) / ラテン語 stillare(滴る)","Are you still working on that?","まだそれに取り組んでいますか？"],
+  ["stranger","ger_time","見知らぬ人・よそ者","extra(外) + -er(〜な人) → 自分の輪の外から来た知らない人","A kind stranger helped me with my bag.","親切な見知らぬ人が荷物を手伝ってくれました。"],
+  ["strength","fort","強さ・体力・長所","strong(強い) + -th(名詞化・状態) → 心や体のたくましさ・強み","Patience is one of his strengths.","忍耐力は彼の長所のひとつです。"],
+  ["stressful","ful","ストレスの多い・つらい","stress(圧迫・負担) + -ful(〜で満ちた) → 心の負担でいっぱいの","Driving in rush hour can be stressful.","ラッシュ時の運転はストレスが溜まります。"],
+  ["stroll","ger_act","ぶらぶら歩く・散策","ドイツ語由来『のんびり歩き回る』 → 急がず気ままに散歩する","We took a nice stroll by the river.","川沿いを気持ちよく散歩しました。"],
+  ["stuck","sta","動けなくなった・渋滞にはまった","stick(刺さる・くっつく)の過去分詞 → 抜け出せず立ち往生している","We are stuck in heavy traffic.","ひどい渋滞にはまって動けません。"],
+  ["submit","mit","提出する・従う","sub-(下に) + mit(送る) → 審査する相手の机の下へ差し出す","Please submit the form by Friday.","金曜日までに用紙を提出してください。"],
+  ["sunbathing","ger_life","日光浴・ひなたぼっこ","sun(太陽) + bath(入浴) + -ing(〜すること) → 太陽の光を全身に浴びること","They were sunbathing on the beach.","彼らはビーチで日光浴をしていました。"],
+  ["surprisingly","ly","驚くほど・意外にも","sur-(上から) + prise(つかむ) + -ing(〜させる) + -ly(〜な程度で) → 不意打ちで驚くほど","The test was surprisingly easy.","そのテストは意外にも簡単でした。"],
+  ["suspect","spect","疑う・容疑者","su-(下から) + spect(見る) → 下からジロッと怪しんで見る","Police questioned the main suspect.","警察は有力な容疑者を取り調べました。"],
+  ["swear","spond","誓う・ののしる","古英語 swerian(厳粛に宣言する) → 神かけて本当だと誓う","I swear I will tell the truth.","本当のことを言うと誓います。"],
+  ["take","ger_act","取る・乗る・時間がかかる","古ノルド語 taka(つかむ) → 自分の手でパッと取って運ぶ・利用する","How long does it take to Narita?","成田までどのくらいかかりますか？"],
+  ["tap","ger_act","軽くたたく・蛇口（水道水）","古英語 tæppa(栓) / 擬音『トントン』 → 指で軽く押す・水道の栓","Tap the button to hear the voice.","ボタンをタップして音声を聞いてください。"],
+  ["technically","ical","厳密には・技術的には","technic(技術・専門) + -al(〜の) + -ly(〜な方法で) → 専門やルールの定義に照らすと","Technically, the store is still open.","厳密には、その店はまだ開いています。"],
+  ["tend","tend","〜する傾向がある・世話をする","tend(伸ばす・向かう) → そちらの方向へ自然と傾いていく","I tend to wake up early on days off.","休みの日でも早起きする傾向があります。"],
+  ["terrible","terr","ひどい・恐ろしい","terr(震えるほど恐れる) + -ible(〜な性質) → ゾッとするほど悪い・ひどい","I have a terrible cold today.","今日はひどい風邪をひいています。"],
+  ["terrified","terr","ひどく怯えた・恐怖でいっぱいの","terr(恐れる) + -ify(〜にする) + -ed(〜された状態) → 体がすくむほど怯えきった","I am terrified of high places.","私は高い場所がとても怖いです。"],
+  ["thing","ger_life","物・事・大切な点","古英語 thing(会議・事柄) → 目に見える物から抽象的な事柄まで全般","Here's the thing: we need more time.","要するに、もっと時間が必要なんです。"],
+  ["think","ger_feel","考える・思う","古英語 thencan(心に浮かべる) → 頭の中で巡らせて判断する","What do you think of this plan?","この計画についてどう思いますか？"],
+  ["though","ger_time","〜だけれども・でもね","古英語 theah(それでも) → 文末に添えて『〜だけどね』と軽く逆接","It is expensive, though it is worth it.","高いですが、その価値はありますよ。"],
+  ["tiny","ger_time","とても小さい・ちっぽけな","中英語 tine(ごく小さい) + -y(〜な性質) → 見落としそうなほど小さく可愛い","It was just a tiny mistake.","それはほんの小さなミスでした。"],
+  ["toast","ger_life","乾杯・トースト・乾杯する","ラテン語 torrere(炙る) → 焼いたパンを酒に浮かべた習慣から乾杯へ","Let's make a toast to our success!","私たちの成功に乾杯しましょう！"],
+  ["toddler","ger_life","よちよち歩きの幼児","toddle(よちよち歩く) + -er(〜する人) → 1〜3歳くらいの歩き始めたばかりの子ども","A toddler was playing in the park.","よちよち歩きの幼児が公園で遊んでいました。"],
+  ["total","ger_time","合計の・完全な・合計","ラテン語 totus(すべての) + -al(〜の) → 全部を丸ごと足し合わせた全体","What is the total fare?","合計運賃はいくらですか？"],
+  ["tough","fort","タフな・厳しい・硬い","古英語 toh(粘り強い) → 簡単には折れないほど頑丈で手強い","That was a tough exam.","それは厳しい試験でした。"],
+  ["traffic","merc","交通・渋滞・取引","イタリア語 traffico(商取引・往来) → 人や車が行き交う交通量","Traffic is very smooth this morning.","今朝は交通がとてもスムーズです。"],
+  ["transport","fer","輸送する・輸送・交通機関","trans-(向こうへ) + port(運ぶ) → 別の場所へモノや人を運ぶ","Trains transport millions of people daily.","電車は毎日何百万人もの人を運びます。"],
+  ["treat","tract","扱う・ごちそうする・治療する","tract(引く・取り扱う) → 相手に丁寧に接する・ごちそうして喜ばせる","Lunch is my treat today!","今日のランチは私のおごりです！"],
+  ["turtle","loan","カメ（特にウミガメ）","ラテン語 tortus(曲がった足) → 甲羅を背負ってゆっくり歩く生き物","We saw a sea turtle at the aquarium.","水族館でウミガメを見ました。"],
+  ["typical","ical","典型的な・いかにも〜らしい","type(型・特徴) + -ical(〜の・に関する) → そのグループの代表的な型通りの","This is a typical Japanese breakfast.","これは典型的な日本の朝食です。"],
+  ["unbelievable","cred","信じられない・驚くべき","un-(否定) + believe(信じる) + -able(〜できる) → 信じがたいほど驚異的な","The sunset was unbelievable.","その夕日は信じられないほど美しかった。"],
+  ["unexpected","spect","予期せぬ・思いがけない","un-(否定) + ex-(外へ) + spect(見る) + -ed(〜された状態) → 予想の視界の外から起きた","We had an unexpected traffic jam.","思いがけない渋滞に遭いました。"],
+  ["unfortunately","ly","残念ながら・不運にも","un-(否定) + fortune(幸運) + -ate(〜の状態) + -ly(〜な方法で) → 運が悪く残念なことに","Unfortunately, the shop is closed today.","残念ながら、そのお店は今日休みです。"],
+  ["unless","neg","〜しない限り","on(〜の上で) + less(より少ない) → その条件を満たさない限りは","I will take the highway unless you mind.","お気になさらなければ高速を使います。"],
+  ["unsure","cern","確信が持てない・不確かな","un-(否定) + sure(確かな) → はっきりと言い切れない状態","I am unsure about the exact address.","正確な住所については確信が持てません。"],
+  ["upset","sta","動揺した・腹を立てた・ひっくり返す","up(上へ) + set(置く) → 心の器がひっくり返って動揺・怒りを感じる","She looked very upset about the news.","彼女はその知らせにひどく動揺していました。"],
+  ["upstairs","ger_time","上の階へ・2階に","up(上へ) + stairs(階段) → 階段を上がった上のフロア","The study lounge is upstairs.","自習ラウンジは上の階にあります。"],
+  ["vacancy","vac","空室・空き・欠員","vac(空っぽ) + -ancy(状態) → ホテルの部屋や席が空いている状態","Do you have a vacancy for tonight?","今夜、空室はありますか？"],
+  ["vaccination","loan","ワクチン接種・予防接種","ラテン語 vacca(牛→牛痘ワクチン) + -ation(こと・行為) → 免疫をつけるための接種","Please bring your vaccination certificate.","ワクチン接種証明書をお持ちください。"],
+  ["validity","val","有効性・妥当性・有効期限","val(強い・価値がある) + -idity(性質・状態) → 法的に効力があること・正しさ","Check the validity of your passport.","パスポートの有効期限を確認してください。"],
+  ["venue","ven","会場・開催地","ven(来る) + -ue(場所・こと) → イベントのために人々が集まって来る場所","The venue is ten minutes from the station.","会場は駅から10分です。"],
+  ["waste","vac","無駄にする・浪費・廃棄物","ラテン語 vastus(空っぽの・荒れた) → 中身が空になるほど使い果たす","Don't waste your precious time.","貴重な時間を無駄にしないでください。"],
+  ["way","ger_time","道・方法・はるかに（強調）","古英語 weg(道) → 物理的な道から『やり方』『ずっと遠く→はるかに』へ","This way is much faster.","こちらの道の方がずっと早いです。"],
+  ["weed","ger_life","雑草・草むしりをする","古英語 weod(草) → 庭や芝生に生えてくる雑草","I pulled weeds from the lawn today.","今日、芝生の雑草を抜きました。"],
+  ["whatever","some","何でも・どうでもいい","what(何) + ever(いつも) → 何であっても気にしない・何でも","You can order whatever you like.","好きなものを何でも注文してください。"],
+  ["wheel","ger_life","車輪・ハンドル・ろくろ","古英語 hweol(回る輪) → 車のハンドルから陶芸のろくろまで回る輪","Keep both hands on the wheel.","両手でハンドルを握ってください。"],
+  ["wherever","some","どこへでも・どこでも","where(どこ) + ever(いつも) → 場所を問わずどこであっても","You can study wherever you are.","どこにいても勉強できます。"],
+  ["whom","person","誰を・誰に（whoの目的格）","古英語 hwam(誰に) → 前置詞の後ろで使うフォーマルな『誰』","To whom should I send this email?","このメールはどなたに送ればよいですか？"],
+  ["will","ger_feel","〜するつもりだ・意志・遺言","古英語 willan(欲する・望む) → 100%の強い意志と未来への見通し","I will pass the exam this year!","今年こそ試験に合格します！"],
+  ["withdraw","tract","引き出す・撤回する・退く","with-(後ろへ) + draw(引く) → 銀行からお金を引き出す・身を引く","I need to withdraw cash at an ATM.","ATMで現金を引き出す必要があります。"],
+  ["wonder","ger_feel","〜かなと思う・不思議に思う","古英語 wundor(驚異) → どうなのかなと疑問や驚きを抱く","I wonder if it will snow tomorrow.","明日は雪が降るのかなと思います。"],
+  ["wondering","ger_feel","〜かと思って（丁寧な前置き）","wonder(思う) + -ing(〜している状態) → 『ちょっと気になっているのですが』と柔らかく聞く","I was wondering if you could help me.","お手伝いいただけないかと思いまして。"],
+  ["worried","ger_feel","心配している・不安な","古英語 wyrgan(首を絞める) + -ed(〜された状態) → 胸が締めつけられるほど心配している","Don't be worried about the test.","テストのことを心配しすぎないで。"],
+  ["worst","ger_feel","最悪の・一番悪い","badの最上級 → これ以上ないほど悪い状態","That was the worst traffic jam ever.","あれは今までで最悪の渋滞でした。"],
+  ["worth","val","〜の価値がある・値打ち","古英語 weorth(価値がある) → 払うお金や労力に見合うだけの価値","This museum is definitely worth visiting.","この博物館は間違いなく訪れる価値があります。"],
+  ["would","ger_feel","〜だろう・〜していただけますか","will(意志)の過去形 → 現実から一歩引いた丁寧な依頼や仮定","Would you like some more water?","お水のおかわりはいかがですか？"],
+  ["write","scrib","書く・執筆する","古英語 writan(引っ掻いて刻む) → 文字を紙や画面に書き記す","Please write your name here.","ここにお名前をお書きください。"],
+  ["yell","ger_act","叫ぶ・怒鳴る","古英語 giellan(大声を上げる) → 喉いっぱいに大きな声を張り上げる","No need to yell; I can hear you.","叫ばなくても聞こえていますよ。"],
+  ["yummy","ger_life","おいしい（親しみやすい口語）","yum(うーん美味しい！の擬音) + -y(〜な性質) → 思わず笑顔になる美味しさ","This homemade curry is so yummy!","この手作りカレーはとても美味しい！"]
+];
+
+// 全544語の品詞データ（動詞は他動詞・自動詞・自/他動詞を明記）
+const WORD_POS = {
+  absolutely:"副詞",accept:"自・他動詞",acceptable:"形容詞",accidentally:"副詞",accord:"名詞 / 自動詞",
+  accounting:"名詞",acknowledge:"他動詞",act:"自・他動詞 / 名詞",activity:"名詞",add:"自・他動詞",
+  administrative:"形容詞",admit:"自・他動詞",adorable:"形容詞",affect:"他動詞",afford:"他動詞",
+  afraid:"形容詞",ahead:"副詞",alcohol:"名詞",alcoholic:"形容詞 / 名詞",alive:"形容詞",
+  alone:"形容詞 / 副詞",already:"副詞",amazing:"形容詞",ancient:"形容詞",annoying:"形容詞",
+  answer:"自・他動詞 / 名詞",antique:"名詞 / 形容詞",anymore:"副詞",anyone:"代名詞",anything:"代名詞",
+  anyway:"副詞",anywhere:"副詞",apology:"名詞",apparently:"副詞",applicant:"名詞",
+  application:"名詞",apply:"自・他動詞",appreciate:"他動詞",approve:"自・他動詞",arrest:"他動詞 / 名詞",
+  asleep:"形容詞",assume:"他動詞",attention:"名詞",attire:"名詞",available:"形容詞",
+  avoid:"他動詞",aware:"形容詞",away:"副詞",awesome:"形容詞",awful:"形容詞",
+  awfully:"副詞",baggage:"名詞",bar:"名詞 / 他動詞",barely:"副詞",barley:"名詞",
+  based:"形容詞",basic:"形容詞",basically:"副詞",beer:"名詞",beg:"自・他動詞",
+  behalf:"名詞",belongings:"名詞",bent:"形容詞 / 過去分詞",bet:"自・他動詞 / 名詞",bind:"自・他動詞",
+  bite:"自・他動詞 / 名詞",blame:"他動詞 / 名詞",boring:"形容詞",borrow:"自・他動詞",break:"自・他動詞 / 名詞",
+  breast:"名詞",breathe:"自・他動詞",brew:"自・他動詞",brighten:"自・他動詞",brown:"形容詞 / 名詞",
+  budget:"名詞 / 他動詞",budgie:"名詞",bummer:"名詞",cabbage:"名詞",cancer:"名詞",
+  care:"自動詞 / 名詞",ceramic:"形容詞 / 名詞",chart:"名詞 / 他動詞",cheerful:"形容詞",chore:"名詞",
+  citizen:"名詞",clam:"名詞",clay:"名詞",clearly:"副詞",client:"名詞",
+  close:"形容詞 / 副詞 / 自・他動詞",clothing:"名詞",cockatiel:"名詞",coincidence:"名詞",collect:"自・他動詞",
+  combine:"自・他動詞",comfort:"名詞 / 他動詞",commercial:"形容詞 / 名詞",complaint:"名詞",complicated:"形容詞",
+  compliment:"名詞 / 他動詞",complimentary:"形容詞",concentrate:"自・他動詞",concept:"名詞",conception:"名詞",
+  concern:"名詞 / 他動詞",conclusion:"名詞",conduct:"他動詞 / 名詞",confidence:"名詞",confident:"形容詞",
+  confidential:"形容詞",confidently:"副詞",confirm:"他動詞",confused:"形容詞",connection:"名詞",
+  consider:"自・他動詞",consulate:"名詞",consume:"他動詞",contact:"他動詞 / 名詞",content:"名詞 / 形容詞",
+  contract:"名詞 / 自・他動詞",control:"他動詞 / 名詞",convenient:"形容詞",convention:"名詞",conversation:"名詞",
+  corrupt:"形容詞 / 他動詞",cost:"自・他動詞 / 名詞",could:"助動詞",courthouse:"名詞",crack:"自・他動詞 / 名詞",
+  creation:"名詞",creative:"形容詞",creativity:"名詞",creator:"名詞",credibility:"名詞",
+  credible:"形容詞",crime:"名詞",currency:"名詞",currently:"副詞",custom:"名詞",
+  customer:"名詞",customs:"名詞",dangerous:"形容詞",date:"名詞 / 自・他動詞",deadline:"名詞",
+  decision:"名詞",declare:"自・他動詞",defective:"形容詞",delay:"名詞 / 自・他動詞",depart:"自・他動詞",
+  department:"名詞",deposit:"名詞 / 他動詞",depression:"名詞",describe:"他動詞",descriptive:"形容詞",
+  destroy:"他動詞",determine:"自・他動詞",development:"名詞",diaper:"名詞",die:"自動詞",
+  dinosaurs:"名詞",disappointed:"形容詞",discussion:"名詞",disposal:"名詞",disrupt:"他動詞",
+  distill:"自・他動詞",distracted:"形容詞",do:"自・他動詞 / 助動詞",dumb:"形容詞",duty:"名詞",
+  earlier:"副詞 / 形容詞",effective:"形容詞",efficient:"形容詞",effort:"名詞",either:"代名詞 / 形容詞 / 副詞",
+  elementary:"形容詞",embarrass:"他動詞",embarrassed:"形容詞",embarrassing:"形容詞",embassy:"名詞",
+  emotion:"名詞",employee:"名詞",energetic:"形容詞",enjoyable:"形容詞",enough:"形容詞 / 副詞 / 代名詞",
+  ensure:"他動詞",environmental:"形容詞",erupt:"自動詞",especially:"副詞",even:"副詞 / 形容詞",
+  evolve:"自・他動詞",exactly:"副詞",exclusion:"名詞",excuse:"名詞 / 他動詞",exhibition:"名詞",
+  exhibits:"名詞 / 他動詞",expand:"自・他動詞",expect:"他動詞",expensive:"形容詞",experience:"名詞 / 他動詞",
+  experiment:"名詞 / 自動詞",explain:"自・他動詞",explanations:"名詞",explore:"自・他動詞",expression:"名詞",
+  extra:"形容詞 / 副詞",extreme:"形容詞 / 名詞",extremely:"副詞",factory:"名詞",fast:"形容詞 / 副詞",
+  fault:"名詞",favor:"名詞 / 他動詞",fear:"名詞 / 自・他動詞",ferment:"自・他動詞",figure:"名詞 / 自・他動詞",
+  financial:"形容詞",find:"他動詞",finish:"自・他動詞 / 名詞",fire:"名詞 / 自・他動詞",firm:"名詞 / 形容詞",
+  first:"形容詞 / 副詞",fix:"他動詞",flashcards:"名詞",flattered:"形容詞",flour:"名詞",
+  flower:"名詞 / 自動詞",fold:"自・他動詞 / 名詞",force:"名詞 / 他動詞",forecast:"名詞 / 他動詞",forgive:"自・他動詞",
+  fortunately:"副詞",freak:"自動詞 / 名詞",frequently:"副詞",funny:"形容詞",furniture:"名詞",
+  gaze:"自動詞 / 名詞",genius:"名詞",get:"自・他動詞",glaze:"名詞 / 他動詞",grab:"自・他動詞",
+  grand:"形容詞",grateful:"形容詞",gratitude:"名詞",gross:"形容詞 / 名詞",ground:"名詞 / 過去分詞",
+  guess:"自・他動詞 / 名詞",handle:"他動詞 / 名詞",hassle:"名詞 / 他動詞",hate:"他動詞 / 名詞",have:"他動詞",
+  heat:"名詞 / 自・他動詞",hide:"自・他動詞",hilarious:"形容詞",hire:"他動詞 / 名詞",historical:"形容詞",
+  hit:"自・他動詞 / 名詞",hold:"自・他動詞 / 名詞",hoodie:"名詞",horrible:"形容詞",hurt:"自・他動詞",
+  identical:"形容詞",image:"名詞",imagine:"自・他動詞",immigration:"名詞",impression:"名詞",
+  impressive:"形容詞",improve:"自・他動詞",impurities:"名詞",inclusion:"名詞",incredible:"形容詞",
+  incredibly:"副詞",indeed:"副詞",individual:"形容詞 / 名詞",industry:"名詞",innocent:"形容詞",
+  insane:"形容詞",integrate:"自・他動詞",interest:"名詞 / 他動詞",interested:"形容詞",international:"形容詞",
+  interpret:"自・他動詞",interrupt:"自・他動詞",intersection:"名詞",introduce:"他動詞",jewelry:"名詞",
+  joy:"名詞",keep:"自・他動詞",kiln:"名詞",kindergarten:"名詞",last:"形容詞 / 副詞 / 自動詞",
+  lately:"副詞",less:"形容詞 / 副詞",let:"他動詞",library:"名詞",like:"他動詞 / 前置詞",
+  liken:"他動詞",literacy:"名詞",little:"形容詞 / 副詞",lizard:"名詞",local:"形容詞",
+  location:"名詞",logistics:"名詞",lose:"自・他動詞",lost:"形容詞 / 過去分詞",loud:"形容詞 / 副詞",
+  luxury:"名詞",mad:"形容詞",mainly:"副詞",maintenance:"名詞",majority:"名詞",
+  make:"他動詞",married:"形容詞",math:"名詞",matter:"名詞 / 自動詞",mean:"他動詞 / 形容詞",
+  meditate:"自動詞",meditating:"名詞（動名詞）",meditation:"名詞",membership:"名詞",memorize:"他動詞",
+  mention:"他動詞 / 名詞",meteorite:"名詞",might:"助動詞 / 名詞",mind:"名詞 / 自・他動詞",miserable:"形容詞",
+  miss:"自・他動詞 / 名詞",misuse:"他動詞 / 名詞",most:"副詞 / 形容詞 / 代名詞",mostly:"副詞",motivate:"他動詞",
+  mysterious:"形容詞",naturally:"副詞",nearby:"形容詞 / 副詞",nearly:"副詞",neat:"形容詞",
+  negative:"形容詞 / 名詞",neither:"代名詞 / 形容詞 / 副詞",nervous:"形容詞",never:"副詞",nevertheless:"副詞",
+  nope:"副詞 / 間投詞",nursery:"名詞",occasion:"名詞",occasionally:"副詞",occupied:"形容詞",
+  offer:"他動詞 / 名詞",official:"形容詞 / 名詞",once:"副詞 / 接続詞",oppression:"名詞",option:"名詞",
+  originality:"名詞",overlook:"他動詞",overwhelmed:"形容詞",owe:"他動詞",own:"形容詞 / 他動詞",
+  owner:"名詞",pack:"自・他動詞 / 名詞",painful:"形容詞",parrot:"名詞",participate:"自動詞",
+  particular:"形容詞",party:"名詞",paternalistic:"形容詞",pathetic:"形容詞",peaceful:"形容詞",
+  peer:"名詞 / 自動詞",perfect:"形容詞 / 他動詞",performance:"名詞",peril:"名詞",permission:"名詞",
+  personal:"形容詞",personally:"副詞",personnel:"名詞",pick:"自・他動詞",possible:"形容詞",
+  potential:"形容詞 / 名詞",pottery:"名詞",practice:"名詞 / 自・他動詞",prefer:"他動詞",pregnant:"形容詞",
+  prepare:"自・他動詞",presentation:"名詞",preservation:"名詞",press:"自・他動詞 / 名詞",pressure:"名詞 / 他動詞",
+  presume:"自・他動詞",pretend:"自・他動詞",prevent:"他動詞",previous:"形容詞",problem:"名詞",
+  procedure:"名詞",product:"名詞",productivity:"名詞",project:"名詞 / 他動詞",promise:"名詞 / 自・他動詞",
+  pronunciation:"名詞",proof:"名詞",properly:"副詞",protect:"他動詞",protection:"名詞",
+  prove:"自・他動詞",provide:"自・他動詞",public:"形容詞 / 名詞",punctual:"形容詞",punish:"他動詞",
+  quickly:"副詞",quiet:"形容詞",quit:"自・他動詞",quite:"副詞",raise:"他動詞",
+  rarely:"副詞",real:"形容詞",realize:"他動詞",really:"副詞",recognize:"他動詞",
+  recreate:"他動詞",refreshed:"形容詞",refuse:"自・他動詞",regard:"他動詞 / 名詞",regarding:"前置詞",
+  region:"名詞",regret:"他動詞 / 名詞",regulate:"他動詞",relationship:"名詞",relax:"自・他動詞",
+  relaxing:"形容詞",reliable:"形容詞",relieve:"他動詞",remain:"自動詞",remember:"自・他動詞",
+  remove:"他動詞",repair:"他動詞 / 名詞",repetition:"名詞",report:"自・他動詞 / 名詞",require:"他動詞",
+  resource:"名詞",respond:"自動詞",responsibility:"名詞",responsible:"形容詞",return:"自・他動詞 / 名詞",
+  ridiculous:"形容詞",roast:"自・他動詞",routine:"名詞 / 形容詞",rule:"名詞 / 自・他動詞",sake:"名詞",
+  sardine:"名詞",scallop:"名詞",scared:"形容詞",scene:"名詞",screwed:"形容詞",
+  seaweed:"名詞",second:"形容詞 / 名詞 / 他動詞",section:"名詞",sector:"名詞",sell:"自・他動詞",
+  sense:"名詞 / 他動詞",serious:"形容詞",seriously:"副詞",several:"形容詞 / 代名詞",sewage:"名詞",
+  shoot:"自・他動詞",should:"助動詞",sidewalk:"名詞",situation:"名詞",sleep:"自動詞 / 名詞",
+  smoking:"名詞",solution:"名詞",somehow:"副詞",someone:"代名詞",something:"代名詞",
+  sometimes:"副詞",somewhere:"副詞",soon:"副詞",sort:"名詞 / 他動詞",sparkling:"形容詞",
+  spend:"自・他動詞",spending:"名詞",spirits:"名詞",squid:"名詞",stare:"自動詞 / 名詞",
+  stargazing:"名詞",starve:"自・他動詞",statement:"名詞",station:"名詞",stereo:"名詞 / 形容詞",
+  still:"副詞 / 形容詞 / 名詞",stranger:"名詞",strength:"名詞",stressful:"形容詞",stroll:"自動詞 / 名詞",
+  stuck:"形容詞 / 過去分詞",submit:"自・他動詞",sunbathing:"名詞",surprisingly:"副詞",suspect:"他動詞 / 名詞",
+  swear:"自・他動詞",take:"自・他動詞",tap:"自・他動詞 / 名詞",technically:"副詞",tend:"自動詞 / 他動詞",
+  terrible:"形容詞",terrified:"形容詞",thing:"名詞",think:"自・他動詞",though:"接続詞 / 副詞",
+  tiny:"形容詞",toast:"名詞 / 自・他動詞",toddler:"名詞",total:"形容詞 / 名詞",tough:"形容詞",
+  traffic:"名詞",transport:"他動詞 / 名詞",treat:"他動詞 / 名詞",turtle:"名詞",typical:"形容詞",
+  unbelievable:"形容詞",unexpected:"形容詞",unfortunately:"副詞",unless:"接続詞",unsure:"形容詞",
+  upset:"形容詞 / 他動詞",upstairs:"副詞 / 形容詞",vacancy:"名詞",vaccination:"名詞",validity:"名詞",
+  venue:"名詞",waste:"他動詞 / 名詞",way:"名詞 / 副詞",weed:"名詞 / 自・他動詞",whatever:"代名詞 / 形容詞",
+  wheel:"名詞",wherever:"副詞 / 接続詞",whom:"代名詞",will:"助動詞 / 名詞",withdraw:"自・他動詞",
+  wonder:"自・他動詞 / 名詞",wondering:"現在分詞（動詞wonder）",worried:"形容詞",worst:"形容詞 / 副詞",worth:"形容詞 / 名詞",
+  would:"助動詞",write:"自・他動詞",yell:"自・他動詞 / 名詞",yummy:"形容詞"
+};
+
+// 不規則変化・特殊スペル変化をする動詞・形容詞・助動詞の変化形データ
+const WORD_FORMS = {
+  admit:"admit - admitted - admitted（現在分詞: admitting）",
+  apply:"apply - applied - applied",
+  beg:"beg - begged - begged（現在分詞: begging）",
+  bent:"原形: bend（bend - bent - bent）",
+  bet:"bet - bet - bet",
+  bind:"bind - bound - bound",
+  bite:"bite - bit - bitten",
+  break:"break - broke - broken",
+  control:"control - controlled - controlled（現在分詞: controlling）",
+  cost:"cost - cost - cost",
+  could:"原形: can（can - could）",
+  die:"die - died - died（現在分詞: dying）",
+  do:"do - did - done",
+  earlier:"原級: early（early - earlier - earliest）",
+  find:"find - found - found",
+  forecast:"forecast - forecast - forecast（または -ed）",
+  forgive:"forgive - forgave - forgiven",
+  funny:"funny - funnier - funniest",
+  get:"get - got - got / gotten",
+  grab:"grab - grabbed - grabbed（現在分詞: grabbing）",
+  ground:"動詞grindの過去分詞（grind - ground - ground）",
+  have:"have - had - had",
+  hide:"hide - hid - hidden",
+  hit:"hit - hit - hit",
+  hold:"hold - held - held",
+  hurt:"hurt - hurt - hurt",
+  keep:"keep - kept - kept",
+  less:"原級: little（little - less - least）",
+  let:"let - let - let",
+  little:"little - less - least",
+  lose:"lose - lost - lost",
+  lost:"原形: lose（lose - lost - lost）",
+  mad:"mad - madder - maddest",
+  make:"make - made - made",
+  mean:"mean - meant - meant",
+  might:"原形: may（may - might）",
+  most:"原級: much / many（much・many - more - most）",
+  prefer:"prefer - preferred - preferred（現在分詞: preferring）",
+  quit:"quit - quit - quit（または quitted）",
+  regret:"regret - regretted - regretted（現在分詞: regretting）",
+  sell:"sell - sold - sold",
+  shoot:"shoot - shot - shot",
+  should:"原形: shall（shall - should）",
+  sleep:"sleep - slept - slept",
+  spend:"spend - spent - spent",
+  stuck:"原形: stick（stick - stuck - stuck）",
+  submit:"submit - submitted - submitted（現在分詞: submitting）",
+  swear:"swear - swore - sworn",
+  take:"take - took - taken",
+  tap:"tap - tapped - tapped（現在分詞: tapping）",
+  think:"think - thought - thought",
+  tiny:"tiny - tinier - tiniest",
+  upset:"upset - upset - upset（動詞）",
+  will:"will - would",
+  withdraw:"withdraw - withdrew - withdrawn",
+  worst:"原級: bad（bad - worse - worst）",
+  would:"原形: will（will - would）",
+  write:"write - wrote - written",
+  yummy:"yummy - yummier - yummiest"
+};
+
+function getWordPos(wObj) {
+  return (wObj && wObj.pos) || WORD_POS[(wObj && wObj.word || "").toLowerCase()] || "";
+}
+function getWordForms(wObj) {
+  return (wObj && wObj.forms) || WORD_FORMS[(wObj && wObj.word || "").toLowerCase()] || "";
+}
+
+const DEFAULT_WORDS = RAW_WORDS.map(([word, rootId, meaning, etymology, exampleEn, exampleJa], idx) => ({
+  id: "w_" + String(idx + 1).padStart(4, "0"),
+  word, rootId, meaning, etymology, exampleEn, exampleJa,
+  pos: WORD_POS[word.toLowerCase()] || "",
+  forms: WORD_FORMS[word.toLowerCase()] || ""
+}));
+
+// =========================================================================
+// 2. ストレージ・状態管理（localStorage自動保存 ＋ スプレッドシートCSVキャッシュ）
+// =========================================================================
+const KEYS = {
+  PROGRESS: "etym_master_srs_v2",
+  CUSTOM_WORDS: "etym_master_custom_words_v2",
+  CUSTOM_ROOTS: "etym_master_custom_roots_v2",
+  SETTINGS: "etym_master_settings_v2",
+  SHEET_CACHE: "etym_master_sheet_cache_v1"
+};
+
+let progressMap = {};
+let customRoots = [];
+let customWords = [];
+let sheetCache = null; // { words: [], roots: [], syncedAt: "" }
+let settings = {
+  mode: "ja2en",
+  muted: false,
+  ttsEngine: "browser",
+  ttsRate: 0.95,
+  geminiApiKey: "",
+  geminiVoice: "Kore",
+  sheetCsvUrl: ""
+};
+
+let sessionQueue = [];
+let sessionInitialTotal = 0;
+let sessionInitialCorrect = 0;
+let sessionWrongWords = [];
+let sessionWrongSet = new Set();
+let currentItem = null;
+let currentDirection = "ja2en";
+let isAnswered = false;
+let currentFeedbackWord = "";
+let currentFeedbackExample = "";
+let currentChosenWord = "";
+
+let listStatusFilter = "all";
+let listVisibleCount = 50;
+let toastTimer = null;
+const ttsCache = new Map();
+let cachedEnVoice = null;
+let activeUtterance = null;
+
+function loadAllData() {
+  try { progressMap = JSON.parse(localStorage.getItem(KEYS.PROGRESS) || "{}"); } catch(e) { progressMap = {}; }
+  try { customRoots = JSON.parse(localStorage.getItem(KEYS.CUSTOM_ROOTS) || "[]"); } catch(e) { customRoots = []; }
+  try { customWords = JSON.parse(localStorage.getItem(KEYS.CUSTOM_WORDS) || "[]"); } catch(e) { customWords = []; }
+  try { sheetCache = JSON.parse(localStorage.getItem(KEYS.SHEET_CACHE) || "null"); } catch(e) { sheetCache = null; }
+  try {
+    const s = JSON.parse(localStorage.getItem(KEYS.SETTINGS) || "{}");
+    settings = { ...settings, ...s };
+  } catch(e) {}
+}
+
+function saveProgress() {
+  try { localStorage.setItem(KEYS.PROGRESS, JSON.stringify(progressMap)); } catch(e) {}
+}
+function saveCustomData() {
+  try {
+    localStorage.setItem(KEYS.CUSTOM_ROOTS, JSON.stringify(customRoots));
+    localStorage.setItem(KEYS.CUSTOM_WORDS, JSON.stringify(customWords));
+  } catch(e) {}
+}
+function saveSettings() {
+  try { localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings)); } catch(e) {}
+}
+function saveSheetCache() {
+  try {
+    if (sheetCache) localStorage.setItem(KEYS.SHEET_CACHE, JSON.stringify(sheetCache));
+    else localStorage.removeItem(KEYS.SHEET_CACHE);
+  } catch(e) {}
+}
+
+function getAllRoots() {
+  const map = new Map();
+  DEFAULT_ROOTS.forEach(r => map.set(r.id, r));
+  if (sheetCache && Array.isArray(sheetCache.roots)) {
+    sheetCache.roots.forEach(r => map.set(r.id, r));
+  }
+  customRoots.forEach(r => map.set(r.id, r));
+  return Array.from(map.values());
+}
+
+function getAllWords() {
+  const baseWords = (sheetCache && Array.isArray(sheetCache.words) && sheetCache.words.length > 0)
+    ? sheetCache.words
+    : DEFAULT_WORDS;
+  const seen = new Set(baseWords.map(w => w.word.toLowerCase()));
+  const merged = [...baseWords];
+  customWords.forEach(w => {
+    if (!seen.has(w.word.toLowerCase())) {
+      merged.push(w);
+      seen.add(w.word.toLowerCase());
+    }
+  });
+  return merged;
+}
+
+function getRootById(id) {
+  return getAllRoots().find(r => r.id === id) || { id: id, spell: id, meaning: "その他" };
+}
+function wordKey(wObj) { return wObj.word.toLowerCase(); }
+function getRec(wObj) { return progressMap[wordKey(wObj)] || null; }
+
+function getTodayStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function addDays(dateStr, days) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + days);
+  return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+}
+function diffDaysFromToday(dateStr) {
+  if (!dateStr) return 0;
+  const [ty, tm, td] = getTodayStr().split("-").map(Number);
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return Math.round((new Date(y, m - 1, d) - new Date(ty, tm - 1, td)) / 86400000);
+}
+function isDue(rec) { return !!(rec && rec.nextReview && diffDaysFromToday(rec.nextReview) <= 0); }
+function isMastered(rec) { return !!(rec && rec.interval >= 7); }
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// =========================================================================
+// 2.5 Googleスプレッドシート（公開CSV）連動機能
+// =========================================================================
+function parseCsvText(text) {
+  const clean = text.replace(/^\uFEFF/, "");
+  const rows = [];
+  let row = [], cell = "", inQuotes = false;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (inQuotes) {
+      if (ch === '"' && clean[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { cell += ch; }
+    } else {
+      if (ch === '"') { inQuotes = true; }
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\r" && clean[i + 1] === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; i++; }
+      else if (ch === "\n" || ch === "\r") { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else { cell += ch; }
+    }
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows.filter(r => r.some(c => c.trim() !== ""));
+}
+
+async function syncFromSheet(silent = false) {
+  const url = (settings.sheetCsvUrl || "").trim();
+  if (!url) return false;
+  try {
+    const sep = url.includes("?") ? "&" : "?";
+    const res = await fetch(url + sep + "_ts=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const csvText = await res.text();
+    const rows = parseCsvText(csvText);
+    if (rows.length < 2) throw new Error("データ行がありません");
+
+    const headers = rows[0].map(h => h.trim().toLowerCase());
+    const idx = {
+      word: headers.indexOf("word"),
+      pos: headers.indexOf("pos"),
+      forms: headers.indexOf("forms"),
+      rootId: headers.indexOf("rootid"),
+      rootSpell: headers.indexOf("rootspell"),
+      rootMeaning: headers.indexOf("rootmeaning"),
+      meaning: headers.indexOf("meaning"),
+      etymology: headers.indexOf("etymology"),
+      exampleEn: headers.indexOf("exampleen"),
+      exampleJa: headers.indexOf("exampleja")
+    };
+    if (idx.word === -1 || idx.meaning === -1) {
+      throw new Error("必須列（word, meaning）が見つかりません");
+    }
+
+    const defaultRootMap = new Map(DEFAULT_ROOTS.map(r => [r.id, r]));
+    const parsedRootsMap = new Map();
+    const parsedWords = [];
+    const seen = new Set();
+
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      const word = (r[idx.word] || "").trim();
+      const meaning = (r[idx.meaning] || "").trim();
+      if (!word || !meaning) continue;
+      const lower = word.toLowerCase();
+      if (seen.has(lower)) continue;
+      seen.add(lower);
+
+      const rootId = (idx.rootId >= 0 ? (r[idx.rootId] || "").trim() : "") || "loan";
+      const pos = (idx.pos >= 0 ? (r[idx.pos] || "").trim() : "") || WORD_POS[lower] || "";
+      const forms = (idx.forms >= 0 ? (r[idx.forms] || "").trim() : "") || WORD_FORMS[lower] || "";
+      const rootSpell = idx.rootSpell >= 0 ? (r[idx.rootSpell] || "").trim() : "";
+      const rootMeaning = idx.rootMeaning >= 0 ? (r[idx.rootMeaning] || "").trim() : "";
+      const etymology = (idx.etymology >= 0 ? (r[idx.etymology] || "").trim() : "") || "語源メモ未入力";
+      const exampleEn = (idx.exampleEn >= 0 ? (r[idx.exampleEn] || "").trim() : "") || `I learned "${word}" today.`;
+      const exampleJa = (idx.exampleJa >= 0 ? (r[idx.exampleJa] || "").trim() : "") || `今日「${word}」を学びました。`;
+
+      if (rootSpell || rootMeaning) {
+        const fallback = defaultRootMap.get(rootId);
+        parsedRootsMap.set(rootId, {
+          id: rootId,
+          spell: rootSpell || (fallback ? fallback.spell : rootId),
+          meaning: rootMeaning || (fallback ? fallback.meaning : rootId)
+        });
+      } else if (!defaultRootMap.has(rootId) && !parsedRootsMap.has(rootId)) {
+        parsedRootsMap.set(rootId, { id: rootId, spell: rootId, meaning: rootId });
+      }
+
+      parsedWords.push({
+        id: "sh_" + String(parsedWords.length + 1).padStart(4, "0"),
+        word, pos, forms, rootId, meaning, etymology, exampleEn, exampleJa
+      });
+    }
+
+    if (parsedWords.length === 0) throw new Error("有効な単語データがありません");
+
+    const now = new Date();
+    const timeStr = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+    sheetCache = {
+      words: parsedWords,
+      roots: Array.from(parsedRootsMap.values()),
+      syncedAt: timeStr
+    };
+    saveSheetCache();
+    renderHome();
+    renderSheetStatusUI();
+    if (!silent) showToast(`スプレッドシートから${parsedWords.length}語を同期しました！`);
+    return true;
+  } catch (e) {
+    if (!silent) showToast("同期失敗: 公開CSV URLとネット接続を確認してください");
+    return false;
+  }
+}
+
+async function saveAndSyncSheet() {
+  const url = (document.getElementById("sheet-csv-url").value || "").trim();
+  if (!url) {
+    showToast("公開CSVのURLを入力してください");
+    return;
+  }
+  settings.sheetCsvUrl = url;
+  saveSettings();
+  showToast("スプレッドシートから読み込み中...");
+  await syncFromSheet(false);
+}
+
+function clearSheetSync() {
+  settings.sheetCsvUrl = "";
+  sheetCache = null;
+  saveSettings();
+  saveSheetCache();
+  document.getElementById("sheet-csv-url").value = "";
+  renderSheetStatusUI();
+  renderHome();
+  showToast("スプレッドシート連動を解除し、内蔵データに戻しました");
+}
+
+function renderSheetStatusUI() {
+  const input = document.getElementById("sheet-csv-url");
+  if (input) input.value = settings.sheetCsvUrl || "";
+  const badge = document.getElementById("sheet-badge");
+  const status = document.getElementById("sheet-sync-status");
+  if (!badge || !status) return;
+  if (sheetCache && sheetCache.words && sheetCache.words.length > 0) {
+    badge.textContent = "連動中";
+    badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
+    status.textContent = `スプレッドシート同期済：${sheetCache.words.length}語（最終同期 ${sheetCache.syncedAt || ""}）`;
+  } else if (settings.sheetCsvUrl) {
+    badge.textContent = "未同期";
+    badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+    status.textContent = "URL設定済（まだ同期が完了していません。「保存して今すぐ同期」を押してください）";
+  } else {
+    badge.textContent = "未設定";
+    badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500";
+    status.textContent = `現在：内蔵マスターデータ（${DEFAULT_WORDS.length}語）を使用中`;
+  }
+}
+
+function csvEscape(val) {
+  const s = String(val ?? "");
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function downloadSheetTemplateCsv() {
+  const header = ["word", "pos", "forms", "rootId", "rootSpell", "rootMeaning", "meaning", "etymology", "exampleEn", "exampleJa"];
+  const lines = [header.join(",")];
+  getAllWords().forEach(w => {
+    const r = getRootById(w.rootId);
+    lines.push([
+      w.word, getWordPos(w), getWordForms(w), w.rootId, r.spell, r.meaning, w.meaning, w.etymology, w.exampleEn, w.exampleJa
+    ].map(csvEscape).join(","));
+  });
+  const bom = "\uFEFF";
+  const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `gogen-master-words-${getTodayStr()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("スプレッドシート用CSVをダウンロードしました");
+}
+
+// =========================================================================
+// 3. 効果音（Web Audio API）＆ ハイブリッド音声読み上げ
+// =========================================================================
+let audioCtx = null;
+function playTone(type) {
+  if (settings.muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    if (type === "correct") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(587.33, now);
+      osc.frequency.setValueAtTime(880, now + 0.08);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    } else if (type === "wrong") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.setValueAtTime(175, now + 0.1);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.start(now);
+      osc.stop(now + 0.28);
+    } else if (type === "complete") {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(freq, now + idx * 0.09);
+        g.gain.setValueAtTime(0.1, now + idx * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.25);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + idx * 0.09); o.stop(now + idx * 0.09 + 0.25);
+      });
+    }
+  } catch(e) {}
+}
+
+function toggleMute() {
+  settings.muted = !settings.muted;
+  saveSettings();
+  updateMuteIcon();
+  showToast(settings.muted ? "ミュートにしました" : "音声・効果音をオンにしました");
+}
+function updateMuteIcon() {
+  document.getElementById("btn-mute").textContent = settings.muted ? "🔇" : "🔊";
+}
+
+function refreshBrowserVoices() {
+  if (!("speechSynthesis" in window)) return;
+  try {
+    const voices = window.speechSynthesis.getVoices() || [];
+    const isEnUS = v => v.lang && v.lang.replace("_", "-").toLowerCase() === "en-us";
+    const isEn = v => v.lang && v.lang.toLowerCase().startsWith("en");
+    // VPNや通信状況に左右されない端末内蔵（オフライン）英語音声を最優先
+    cachedEnVoice = voices.find(v => isEnUS(v) && v.localService)
+      || voices.find(v => isEn(v) && v.localService)
+      || voices.find(v => isEnUS(v))
+      || voices.find(v => isEn(v))
+      || null;
+    updateTtsDiag();
+  } catch (e) {}
+}
+
+function updateTtsDiag(lastErr = "") {
+  const el = document.getElementById("tts-diag");
+  if (!el) return;
+  if (!("speechSynthesis" in window)) {
+    el.textContent = "状態: このブラウザ環境は標準音声(Web Speech API)に未対応です。Chromeで開くか、案BのGemini TTSをご利用ください。";
+    return;
+  }
+  const voices = window.speechSynthesis.getVoices() || [];
+  const enCount = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en")).length;
+  const errNote = lastErr ? ` / 直近エラー: ${lastErr}` : "";
+  if (voices.length === 0) {
+    el.textContent = "状態: 標準音声リストが0件です（プレビュー枠内の制限の可能性があります。Chromeで直接開くか、案BのGemini TTSをお試しください）" + errNote;
+  } else {
+    const modeLabel = cachedEnVoice ? (cachedEnVoice.localService ? "端末内蔵" : "オンライン") : "OS標準";
+    el.textContent = `状態: 標準音声利用可能（英語音声 ${enCount}件 / 使用中: ${cachedEnVoice ? cachedEnVoice.name : "デフォルト"}[${modeLabel}]）${errNote}`;
+  }
+}
+
+function speakBrowser(text, isFallback = false) {
+  if (!("speechSynthesis" in window)) {
+    showToast("この環境では標準音声が利用できません");
+    return;
+  }
+  try {
+    const synth = window.speechSynthesis;
+    if (synth.speaking || synth.pending) synth.cancel();
+    if (synth.paused) synth.resume();
+
+    if (!isFallback && !cachedEnVoice) refreshBrowserVoices();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.rate = Number(settings.ttsRate) || 0.95;
+    u.volume = 1.0;
+    // 初回は端末内蔵音声を指定し、失敗時はOS標準（voice未指定）で自動リトライ
+    if (!isFallback && cachedEnVoice) {
+      u.voice = cachedEnVoice;
+    }
+
+    let started = false;
+    u.onstart = () => { started = true; };
+    u.onerror = (ev) => {
+      const errCode = (ev && ev.error) || "unknown";
+      if (errCode === "canceled" || errCode === "interrupted") return;
+      if (!isFallback) {
+        // 音声指定を外してOSデフォルト音声で1回だけ自動リトライ
+        setTimeout(() => speakBrowser(text, true), 60);
+      } else {
+        updateTtsDiag(errCode);
+        showToast(`音声エラー(${errCode})：アプリ再起動または設定を確認してください`);
+      }
+    };
+    activeUtterance = u;
+    synth.speak(u);
+
+    setTimeout(() => {
+      if (!started && !synth.speaking && activeUtterance === u) updateTtsDiag();
+    }, 600);
+  } catch(e) {
+    showToast("音声再生エラーが発生しました");
+  }
+}
+
+function pcm16ToWavBlob(base64Pcm, sampleRate = 24000) {
+  const bin = atob(base64Pcm);
+  const len = bin.length;
+  const buf = new ArrayBuffer(44 + len);
+  const view = new DataView(buf);
+  const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + len, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, len, true);
+  const bytes = new Uint8Array(buf, 44);
+  for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([buf], { type: "audio/wav" });
+}
+
+let currentAudio = null;
+async function speakWord(text) {
+  if (!text || settings.muted) return;
+  if (settings.ttsEngine === "gemini" && settings.geminiApiKey && settings.geminiApiKey.trim()) {
+    const cacheKey = settings.geminiVoice + "::" + text;
+    try {
+      let url = ttsCache.get(cacheKey);
+      if (!url) {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(settings.geminiApiKey.trim())}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `Read aloud clearly in natural American English: ${text}` }] }],
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: settings.geminiVoice || "Kore" } } }
+              }
+            })
+          }
+        );
+        if (!res.ok) throw new Error("TTS API error");
+        const json = await res.json();
+        const part = json?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+        if (!part || !part.data) throw new Error("No audio data");
+        const blob = part.mimeType && part.mimeType.includes("wav")
+          ? new Blob([Uint8Array.from(atob(part.data), c => c.charCodeAt(0))], { type: part.mimeType })
+          : pcm16ToWavBlob(part.data, 24000);
+        url = URL.createObjectURL(blob);
+        ttsCache.set(cacheKey, url);
+      }
+      if (currentAudio) currentAudio.pause();
+      currentAudio = new Audio(url);
+      currentAudio.play();
+      return;
+    } catch (e) {
+      speakBrowser(text);
+      return;
+    }
+  }
+  speakBrowser(text);
+}
+
+// =========================================================================
+// 4. 画面切替 ＆ ホーム画面描画
+// =========================================================================
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 2300);
+}
+
+function showView(viewName) {
+  ["home", "quiz", "result", "list", "add", "backup"].forEach(v => {
+    document.getElementById("view-" + v).classList.add("hidden");
+  });
+  document.getElementById("view-" + viewName).classList.remove("hidden");
+  document.getElementById("btn-back-home").classList.toggle("hidden", viewName === "home");
+  document.getElementById("quiz-footer").classList.add("hidden");
+
+  const titles = {
+    home: "語源マスター",
+    quiz: "語源クイズ演習",
+    result: "演習結果",
+    list: "単語帳・復習予定",
+    add: "単語・語幹を追加",
+    backup: "設定・シート連動"
+  };
+  document.getElementById("header-title").textContent = titles[viewName] || "語源マスター";
+
+  if (viewName === "home") renderHome();
+  if (viewName === "list") { populateListRootSelect(); resetAndRenderList(); }
+  if (viewName === "add") populateAddRootSelect();
+  if (viewName === "backup") { renderSheetStatusUI(); renderSettingsUI(); }
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function setQuizMode(mode) {
+  settings.mode = mode;
+  saveSettings();
+  ["ja2en", "en2ja", "mix"].forEach(m => {
+    const btn = document.getElementById("mode-" + m);
+    btn.className = m === mode
+      ? "py-2.5 rounded-lg text-xs font-extrabold bg-white text-teal-700 shadow-sm transition"
+      : "py-2.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition";
+  });
+}
+
+function renderHome() {
+  const words = getAllWords();
+  const roots = getAllRoots();
+  let dueCount = 0, unseenCount = 0, masteredCount = 0;
+
+  const rootStats = {};
+  roots.forEach(r => rootStats[r.id] = { total: 0, due: 0 });
+
+  words.forEach(w => {
+    const rec = getRec(w);
+    if (!rootStats[w.rootId]) rootStats[w.rootId] = { total: 0, due: 0 };
+    rootStats[w.rootId].total++;
+    if (!rec) {
+      unseenCount++;
+    } else {
+      if (isDue(rec)) {
+        dueCount++;
+        rootStats[w.rootId].due++;
+      }
+      if (isMastered(rec)) masteredCount++;
+    }
+  });
+
+  const total = words.length;
+  const activeRootsCount = roots.filter(r => (rootStats[r.id]?.total || 0) > 0).length;
+  const pct = total > 0 ? Math.round((masteredCount / total) * 100) : 0;
+
+  document.getElementById("stat-total-badge").textContent = `全${total}語・${activeRootsCount}語幹`;
+  document.getElementById("stat-mastery-pct").textContent = `全体の定着率 ${pct}%`;
+  document.getElementById("stat-due").textContent = dueCount;
+  document.getElementById("stat-unseen").textContent = unseenCount;
+  document.getElementById("stat-mastered").textContent = masteredCount;
+  document.getElementById("stat-progress-bar").style.width = pct + "%";
+
+  const sel = document.getElementById("root-filter");
+  const prev = sel.value || "all";
+  sel.innerHTML = `<option value="all">全語幹（復習優先・${total}語）</option>`;
+  roots.forEach(r => {
+    const st = rootStats[r.id] || { total: 0, due: 0 };
+    if (st.total === 0) return;
+    const opt = document.createElement("option");
+    opt.value = r.id;
+    const dueLabel = st.due > 0 ? `・要復習${st.due}` : "";
+    opt.textContent = `${r.spell}（${r.meaning}） [${st.total}語${dueLabel}]`;
+    sel.appendChild(opt);
+  });
+  sel.value = Array.from(sel.options).some(o => o.value === prev) ? prev : "all";
+
+  setQuizMode(settings.mode);
+  const dataLabel = (sheetCache && sheetCache.words && sheetCache.words.length > 0)
+    ? `シート連動(${sheetCache.words.length}語)`
+    : "内蔵マスター";
+  const ttsLabel = settings.ttsEngine === "gemini" && settings.geminiApiKey
+    ? `Gemini TTS`
+    : `標準音声`;
+  document.getElementById("home-status-bar").textContent = `データ: ${dataLabel} / 音声: ${ttsLabel}`;
+}
+
+// =========================================================================
+// 5. クイズ出題 ＆ 新SRS復習スケジュール（30日以降は前後2〜3日分散）
+// =========================================================================
+function startQuiz() {
+  const rootFilter = document.getElementById("root-filter").value;
+  let pool = getAllWords();
+  if (rootFilter !== "all") {
+    pool = pool.filter(w => w.rootId === rootFilter);
+  }
+  if (pool.length === 0) {
+    showToast("出題できる単語がありません");
+    return;
+  }
+
+  const dueList = shuffle(pool.filter(w => isDue(getRec(w))));
+  const unseenList = shuffle(pool.filter(w => !getRec(w)));
+  const otherList = pool.filter(w => {
+    const r = getRec(w);
+    return r && !isDue(r);
+  }).sort((a, b) => (getRec(a).nextReview || "").localeCompare(getRec(b).nextReview || ""));
+
+  const ordered = [...dueList, ...unseenList, ...otherList];
+  const selected = ordered.slice(0, Math.min(20, ordered.length));
+
+  sessionQueue = selected.map((wObj, idx) => ({
+    wordObj: wObj,
+    isRetry: false,
+    initialIndex: idx + 1
+  }));
+  sessionInitialTotal = selected.length;
+  sessionInitialCorrect = 0;
+  sessionWrongWords = [];
+  sessionWrongSet = new Set();
+
+  showView("quiz");
+  renderQuestion();
+}
+
+function buildChoices(targetWord) {
+  const all = getAllWords();
+  const sameRoot = shuffle(all.filter(w => w.id !== targetWord.id && w.rootId === targetWord.rootId));
+  const others = shuffle(all.filter(w => w.id !== targetWord.id && w.rootId !== targetWord.rootId));
+  const distractors = [];
+  for (const w of sameRoot) {
+    if (distractors.length < 3) distractors.push(w);
+  }
+  for (const w of others) {
+    if (distractors.length < 3) distractors.push(w);
+  }
+  return shuffle([targetWord, ...distractors]);
+}
+
+function renderQuestion() {
+  if (sessionQueue.length === 0) {
+    showResult();
+    return;
+  }
+  currentItem = sessionQueue.shift();
+  const wObj = currentItem.wordObj;
+  const rootObj = getRootById(wObj.rootId);
+  isAnswered = false;
+
+  currentDirection = settings.mode === "mix"
+    ? (Math.random() < 0.5 ? "ja2en" : "en2ja")
+    : settings.mode;
+
+  const completedInitial = sessionInitialTotal - sessionQueue.filter(x => !x.isRetry).length;
+  const progText = currentItem.isRetry
+    ? `復習中（残り${sessionQueue.length + 1}問）`
+    : `${Math.min(completedInitial, sessionInitialTotal)} / ${sessionInitialTotal}`;
+  document.getElementById("quiz-progress-text").textContent = progText;
+  document.getElementById("quiz-retry-badge").classList.toggle("hidden", !currentItem.isRetry);
+  document.getElementById("quiz-direction-badge").textContent = currentDirection === "ja2en" ? "日 → 英" : "英 → 日";
+  const pct = Math.round((Math.min(completedInitial, sessionInitialTotal) / Math.max(1, sessionInitialTotal)) * 100);
+  document.getElementById("quiz-progress-bar").style.width = pct + "%";
+
+  document.getElementById("q-root-meaning").textContent = rootObj.meaning;
+  const spellEl = document.getElementById("q-root-spell");
+  spellEl.textContent = rootObj.spell;
+  spellEl.classList.add("hidden");
+  document.getElementById("btn-toggle-spell").textContent = "語幹スペル表示";
+
+  const promptLabel = document.getElementById("q-prompt-label");
+  const promptPos = document.getElementById("q-pos-badge");
+  const promptText = document.getElementById("q-prompt-text");
+  const speakBtn = document.getElementById("btn-q-speak");
+  const posText = getWordPos(wObj);
+  if (currentDirection === "ja2en") {
+    promptLabel.textContent = "この意味に合う英単語は？";
+    if (posText) {
+      promptPos.textContent = posText;
+      promptPos.classList.remove("hidden");
+    } else {
+      promptPos.classList.add("hidden");
+    }
+    promptText.textContent = wObj.meaning;
+    speakBtn.classList.add("hidden");
+  } else {
+    promptLabel.textContent = "この英単語の意味は？";
+    promptPos.classList.add("hidden");
+    promptText.textContent = wObj.word;
+    speakBtn.classList.remove("hidden");
+    speakWord(wObj.word);
+  }
+
+  const choices = buildChoices(wObj);
+  const container = document.getElementById("quiz-choices");
+  container.innerHTML = "";
+  choices.forEach((ch, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.dataset.wordId = ch.id;
+    btn.className = "w-full text-left px-4 py-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-teal-400 hover:bg-teal-50/40 active:scale-[0.99] transition flex items-center gap-3 font-bold text-slate-800";
+    const label = currentDirection === "ja2en" ? ch.word : ch.meaning;
+    btn.innerHTML = `
+      <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-500 text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+      <span class="text-sm sm:text-base leading-snug">${escapeHtml(label)}</span>
+    `;
+    btn.onclick = () => handleAnswer(ch, btn);
+    container.appendChild(btn);
+  });
+
+  document.getElementById("feedback-panel").classList.add("hidden");
+  document.getElementById("quiz-footer").classList.add("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function toggleRootSpell() {
+  const el = document.getElementById("q-root-spell");
+  const btn = document.getElementById("btn-toggle-spell");
+  const isHidden = el.classList.toggle("hidden");
+  btn.textContent = isHidden ? "語幹スペル表示" : "語幹スペル隠す";
+}
+
+function speakCurrentPrompt() {
+  if (currentItem) speakWord(currentItem.wordObj.word);
+}
+
+// 30日以降は前後2〜3日（-3〜+3日）の幅で自動分散
+function applyFuzzDays(baseDays) {
+  if (baseDays < 30) return baseDays;
+  const delta = Math.floor(Math.random() * 7) - 3; // -3, -2, -1, 0, +1, +2, +3
+  return baseDays + delta;
+}
+
+function updateSRS(wObj, isCorrect, isRetry) {
+  const k = wordKey(wObj);
+  const today = getTodayStr();
+  const prev = progressMap[k];
+
+  if (!isCorrect) {
+    progressMap[k] = {
+      interval: 0,
+      baseInterval: 0,
+      nextReview: today,
+      reps: 0,
+      lapses: (prev ? (prev.lapses || 0) : 0) + 1,
+      lastReviewed: today
+    };
+    saveProgress();
+    return "3問後に 🔥 すかさず復習";
+  }
+
+  // 新ペース：
+  // 1. 初見一発正解 → 30日 → 90日 → 180日
+  // 2. 不正解後（再出題正解）→ 1日 → 7日 → 30日 → 90日 → 180日
+  let nextBase = 30;
+  if (isRetry) {
+    nextBase = 1;
+  } else if (!prev || (prev.baseInterval ?? prev.interval) === 0) {
+    nextBase = 30;
+  } else {
+    const prevBase = prev.baseInterval ?? (
+      prev.interval >= 150 ? 180 :
+      prev.interval >= 60 ? 90 :
+      prev.interval >= 20 ? 30 :
+      prev.interval >= 5 ? 7 : 1
+    );
+    const ladder = [1, 7, 30, 90, 180];
+    const nextStep = ladder.find(d => d > prevBase);
+    nextBase = nextStep ? nextStep : 180;
+  }
+
+  const actualDays = applyFuzzDays(nextBase);
+  const nextDate = addDays(today, actualDays);
+  progressMap[k] = {
+    interval: actualDays,
+    baseInterval: nextBase,
+    nextReview: nextDate,
+    reps: (prev ? (prev.reps || 0) : 0) + 1,
+    lapses: prev ? (prev.lapses || 0) : 0,
+    lastReviewed: today
+  };
+  saveProgress();
+
+  if (actualDays === 1) return "明日（1日後）";
+  if (nextBase >= 30 && actualDays !== nextBase) return `${actualDays}日後（目安${nextBase}日）`;
+  return `${actualDays}日後`;
+}
+
+function handleAnswer(chosenObj, clickedBtn) {
+  if (isAnswered) return;
+  isAnswered = true;
+
+  const target = currentItem.wordObj;
+  const isCorrect = (chosenObj.id === target.id);
+
+  document.querySelectorAll("#quiz-choices button").forEach(btn => {
+    btn.disabled = true;
+    const isTargetBtn = (btn.dataset.wordId === target.id);
+    if (isTargetBtn) {
+      btn.className = "w-full text-left px-4 py-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-extrabold flex items-center gap-3";
+    } else if (btn === clickedBtn && !isCorrect) {
+      btn.className = "w-full text-left px-4 py-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-extrabold flex items-center gap-3";
+    } else {
+      btn.className = "w-full text-left px-4 py-3.5 rounded-xl border-2 border-slate-100 bg-slate-50 text-slate-400 font-medium flex items-center gap-3 opacity-60";
+    }
+  });
+
+  if (!currentItem.isRetry) {
+    if (isCorrect) {
+      sessionInitialCorrect++;
+    } else if (!sessionWrongSet.has(target.id)) {
+      sessionWrongSet.add(target.id);
+      sessionWrongWords.push(target);
+    }
+  }
+
+  if (!isCorrect) {
+    const insertPos = Math.min(3, sessionQueue.length);
+    sessionQueue.splice(insertPos, 0, {
+      wordObj: target,
+      isRetry: true,
+      initialIndex: currentItem.initialIndex
+    });
+  }
+
+  const nextReviewLabel = updateSRS(target, isCorrect, currentItem.isRetry);
+  playTone(isCorrect ? "correct" : "wrong");
+  if (currentDirection === "ja2en") {
+    speakWord(target.word);
+  }
+
+  const banner = document.getElementById("fb-banner");
+  const icon = document.getElementById("fb-icon");
+  const title = document.getElementById("fb-title");
+  const sub = document.getElementById("fb-sub");
+  if (isCorrect) {
+    banner.className = "rounded-2xl p-4 border flex items-center justify-between shadow-sm bg-emerald-50 border-emerald-200 text-emerald-900";
+    icon.className = "w-10 h-10 rounded-full flex items-center justify-center font-extrabold text-xl bg-emerald-500 text-white shrink-0";
+    icon.textContent = "〇";
+    title.textContent = currentItem.isRetry ? "すかさず復習クリア！" : "正解！";
+    sub.textContent = currentItem.isRetry ? "明日もう一度確認して定着させよう" : "語源イメージと例文も確認しよう";
+  } else {
+    banner.className = "rounded-2xl p-4 border flex items-center justify-between shadow-sm bg-rose-50 border-rose-200 text-rose-900";
+    icon.className = "w-10 h-10 rounded-full flex items-center justify-center font-extrabold text-xl bg-rose-500 text-white shrink-0";
+    icon.textContent = "×";
+    title.textContent = "おしい！不正解";
+    sub.textContent = "3問後に「🔥 すかさず復習」で再出題します";
+  }
+  document.getElementById("fb-next-review").textContent = nextReviewLabel;
+
+  const rootObj = getRootById(target.rootId);
+  const targetPos = getWordPos(target);
+  const targetForms = getWordForms(target);
+  currentFeedbackWord = target.word;
+  currentFeedbackExample = target.exampleEn;
+  document.getElementById("fb-word").textContent = target.word;
+  const fbPosEl = document.getElementById("fb-pos-badge");
+  if (targetPos) {
+    fbPosEl.textContent = targetPos;
+    fbPosEl.classList.remove("hidden");
+  } else {
+    fbPosEl.classList.add("hidden");
+  }
+  document.getElementById("fb-root-tag").textContent = `${rootObj.spell}：${rootObj.meaning}`;
+  document.getElementById("fb-meaning").textContent = target.meaning;
+  const fbFormsBox = document.getElementById("fb-forms-box");
+  if (targetForms) {
+    document.getElementById("fb-forms-text").textContent = targetForms;
+    fbFormsBox.classList.remove("hidden");
+  } else {
+    fbFormsBox.classList.add("hidden");
+  }
+  document.getElementById("fb-etymology").textContent = target.etymology;
+  document.getElementById("fb-ex-en").textContent = target.exampleEn;
+  document.getElementById("fb-ex-ja").textContent = target.exampleJa;
+
+  const wrongBox = document.getElementById("fb-wrong-choice-box");
+  if (!isCorrect) {
+    currentChosenWord = chosenObj.word;
+    const chosenRoot = getRootById(chosenObj.rootId);
+    const chosenPos = getWordPos(chosenObj);
+    const chosenForms = getWordForms(chosenObj);
+    document.getElementById("fb-chosen-word").textContent = chosenObj.word;
+    const chosenPosEl = document.getElementById("fb-chosen-pos");
+    if (chosenPos) {
+      chosenPosEl.textContent = chosenPos;
+      chosenPosEl.classList.remove("hidden");
+    } else {
+      chosenPosEl.classList.add("hidden");
+    }
+    document.getElementById("fb-chosen-meaning").textContent = chosenObj.meaning;
+    const chosenFormsEl = document.getElementById("fb-chosen-forms");
+    if (chosenForms) {
+      chosenFormsEl.textContent = `🔄 変化形: ${chosenForms}`;
+      chosenFormsEl.classList.remove("hidden");
+    } else {
+      chosenFormsEl.classList.add("hidden");
+    }
+    document.getElementById("fb-chosen-etymology").textContent = `【${chosenRoot.spell}】 ${chosenObj.etymology}`;
+    wrongBox.classList.remove("hidden");
+  } else {
+    wrongBox.classList.add("hidden");
+  }
+
+  document.getElementById("feedback-panel").classList.remove("hidden");
+  document.getElementById("quiz-footer").classList.remove("hidden");
+  document.getElementById("btn-next-label").textContent = sessionQueue.length === 0 ? "結果を見る" : "次の問題へ";
+
+  setTimeout(() => {
+    document.getElementById("feedback-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, 80);
+}
+
+function nextQuestion() { renderQuestion(); }
+
+function showResult() {
+  playTone("complete");
+  const total = sessionInitialTotal;
+  const correct = sessionInitialCorrect;
+  const wrong = total - correct;
+  const rate = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+  document.getElementById("res-subtitle").textContent = `${total}問の演習が完了しました`;
+  document.getElementById("res-rate").textContent = rate + "%";
+  document.getElementById("res-correct").textContent = `${correct} / ${total}`;
+  document.getElementById("res-wrong").textContent = wrong;
+
+  const wrongSec = document.getElementById("res-wrong-section");
+  const wrongList = document.getElementById("res-wrong-list");
+  wrongList.innerHTML = "";
+  if (sessionWrongWords.length > 0) {
+    wrongSec.classList.remove("hidden");
+    sessionWrongWords.forEach(w => {
+      const r = getRootById(w.rootId);
+      const pos = getWordPos(w);
+      const forms = getWordForms(w);
+      const card = document.createElement("div");
+      card.className = "bg-white border border-rose-200 rounded-xl p-3.5 shadow-sm flex items-start justify-between gap-2";
+      card.innerHTML = `
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="font-extrabold text-slate-900">${escapeHtml(w.word)}</span>
+            ${pos ? `<span class="text-[10px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200 px-1.5 py-0.5 rounded-md">${escapeHtml(pos)}</span>` : ""}
+            <span class="text-xs font-bold text-teal-700">${escapeHtml(w.meaning)}</span>
+          </div>
+          ${forms ? `<div class="text-[11px] font-bold text-violet-700 mt-1">🔄 ${escapeHtml(forms)}</div>` : ""}
+          <div class="text-[11px] text-slate-500 mt-1">【${escapeHtml(r.spell)}】 ${escapeHtml(w.etymology)}</div>
+        </div>
+        <button type="button" onclick="speakWord('${escapeJs(w.word)}')" class="p-2 rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-700 shrink-0">🔊</button>
+      `;
+      wrongList.appendChild(card);
+    });
+  } else {
+    wrongSec.classList.add("hidden");
+  }
+  showView("result");
+}
+
+// =========================================================================
+// 6. 単語帳・復習予定画面
+// =========================================================================
+function setListStatus(st) {
+  listStatusFilter = st;
+  ["all", "due", "mastered", "unseen"].forEach(s => {
+    const btn = document.getElementById("lstat-" + s);
+    btn.className = s === st
+      ? "py-2 rounded-lg bg-white text-teal-700 shadow-sm transition"
+      : "py-2 rounded-lg text-slate-500 hover:text-slate-700 transition";
+  });
+  resetAndRenderList();
+}
+
+function populateListRootSelect() {
+  const sel = document.getElementById("list-root-filter");
+  const prev = sel.value || "all";
+  sel.innerHTML = `<option value="all">語幹: すべて</option>`;
+  getAllRoots().forEach(r => {
+    const opt = document.createElement("option");
+    opt.value = r.id;
+    opt.textContent = `${r.spell}（${r.meaning}）`;
+    sel.appendChild(opt);
+  });
+  sel.value = Array.from(sel.options).some(o => o.value === prev) ? prev : "all";
+  setListStatus(listStatusFilter);
+}
+
+function resetAndRenderList() { listVisibleCount = 50; renderList(); }
+function loadMoreList() { listVisibleCount += 50; renderList(); }
+
+function renderList() {
+  const q = (document.getElementById("list-search").value || "").trim().toLowerCase();
+  const rf = document.getElementById("list-root-filter").value;
+  const words = getAllWords();
+
+  const filtered = words.filter(w => {
+    const rec = getRec(w);
+    if (listStatusFilter === "due" && !isDue(rec)) return false;
+    if (listStatusFilter === "mastered" && !isMastered(rec)) return false;
+    if (listStatusFilter === "unseen" && rec) return false;
+    if (rf !== "all" && w.rootId !== rf) return false;
+    if (q) {
+      const hay = `${w.word} ${getWordPos(w)} ${getWordForms(w)} ${w.meaning} ${w.etymology} ${w.exampleEn}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("list-count-label").textContent = `${filtered.length}語ヒット`;
+  const container = document.getElementById("list-container");
+  container.innerHTML = "";
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-400">該当する単語がありません</div>`;
+    document.getElementById("btn-list-more").classList.add("hidden");
+    return;
+  }
+
+  filtered.slice(0, listVisibleCount).forEach(w => {
+    const rec = getRec(w);
+    const root = getRootById(w.rootId);
+    const pos = getWordPos(w);
+    const forms = getWordForms(w);
+    let badgeHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">未学習</span>`;
+    if (rec) {
+      if (isDue(rec)) {
+        badgeHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">今日復習</span>`;
+      } else if (isMastered(rec)) {
+        badgeHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">定着中・次回 ${rec.nextReview.slice(5)}</span>`;
+      } else {
+        badgeHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">復習中・次回 ${rec.nextReview.slice(5)}</span>`;
+      }
+    }
+
+    const card = document.createElement("div");
+    card.className = "bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2";
+    card.innerHTML = `
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-base font-extrabold text-slate-900">${escapeHtml(w.word)}</span>
+            ${pos ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200">${escapeHtml(pos)}</span>` : ""}
+            ${badgeHtml}
+          </div>
+          <div class="text-xs font-bold text-teal-800 mt-0.5">${escapeHtml(w.meaning)}</div>
+          ${forms ? `<div class="text-[11px] font-bold text-violet-700 mt-1">🔄 変化形: ${escapeHtml(forms)}</div>` : ""}
+        </div>
+        <button type="button" onclick="speakWord('${escapeJs(w.word)}')" class="p-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 active:scale-90 transition shrink-0">🔊</button>
+      </div>
+      <div class="text-[11px] text-slate-600 bg-slate-50 rounded-lg px-2.5 py-1.5">
+        <span class="font-bold text-indigo-700">[${escapeHtml(root.spell)}]</span> ${escapeHtml(w.etymology)}
+      </div>
+      <div onclick="speakWord('${escapeJs(w.exampleEn)}')" class="text-[11px] text-slate-600 cursor-pointer hover:text-teal-700">
+        💬 <span class="font-semibold text-slate-800">${escapeHtml(w.exampleEn)}</span> / ${escapeHtml(w.exampleJa)}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  const moreBtn = document.getElementById("btn-list-more");
+  if (filtered.length > listVisibleCount) {
+    moreBtn.textContent = `さらに表示する（残り ${filtered.length - listVisibleCount}語）`;
+    moreBtn.classList.remove("hidden");
+  } else {
+    moreBtn.classList.add("hidden");
+  }
+}
+
+// =========================================================================
+// 7. 単語・語幹を追加画面
+// =========================================================================
+function populateAddRootSelect() {
+  const sel = document.getElementById("add-root-select");
+  sel.innerHTML = "";
+  getAllRoots().forEach(r => {
+    const opt = document.createElement("option");
+    opt.value = r.id;
+    opt.textContent = `${r.spell}（${r.meaning}）`;
+    sel.appendChild(opt);
+  });
+  const newOpt = document.createElement("option");
+  newOpt.value = "__NEW__";
+  newOpt.textContent = "＋ 新しい語幹グループを作成する";
+  sel.appendChild(newOpt);
+  toggleNewRootFields();
+}
+
+function toggleNewRootFields() {
+  const isNew = document.getElementById("add-root-select").value === "__NEW__";
+  document.getElementById("new-root-fields").classList.toggle("hidden", !isNew);
+}
+
+function saveNewWord() {
+  const word = document.getElementById("add-word").value.trim();
+  const meaning = document.getElementById("add-meaning").value.trim();
+  const pos = document.getElementById("add-pos").value.trim();
+  const forms = document.getElementById("add-forms").value.trim();
+  let rootId = document.getElementById("add-root-select").value;
+  const etymology = document.getElementById("add-etymology").value.trim();
+  const exampleEn = document.getElementById("add-ex-en").value.trim() || `I learned the word "${word}" today.`;
+  const exampleJa = document.getElementById("add-ex-ja").value.trim() || `今日「${word}」という単語を学びました。`;
+
+  if (!word || !meaning || !etymology) {
+    showToast("英単語・意味・語源分解は必須です");
+    return;
+  }
+  if (getAllWords().some(w => w.word.toLowerCase() === word.toLowerCase())) {
+    showToast("この単語はすでに登録されています");
+    return;
+  }
+
+  if (rootId === "__NEW__") {
+    const spell = document.getElementById("add-new-root-spell").value.trim();
+    const rMeaning = document.getElementById("add-new-root-meaning").value.trim();
+    if (!spell || !rMeaning) {
+      showToast("新しい語幹のスペルと意味を入力してください");
+      return;
+    }
+    rootId = "custom_r_" + Date.now();
+    customRoots.push({ id: rootId, spell, meaning: rMeaning });
+  }
+
+  customWords.push({
+    id: "custom_w_" + Date.now(),
+    word, pos, forms, rootId, meaning, etymology, exampleEn, exampleJa
+  });
+  saveCustomData();
+
+  ["add-word", "add-meaning", "add-pos", "add-forms", "add-etymology", "add-ex-en", "add-ex-ja", "add-new-root-spell", "add-new-root-meaning"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  showToast(`「${word}」を登録しました！`);
+  showView("home");
+}
+
+// =========================================================================
+// 8. 音声設定 ＆ バックアップ・復元 ＆ リセットモーダル
+// =========================================================================
+function renderSettingsUI() {
+  document.querySelectorAll('input[name="tts-engine"]').forEach(r => {
+    r.checked = (r.value === settings.ttsEngine);
+  });
+  document.getElementById("tts-rate").value = settings.ttsRate;
+  document.getElementById("tts-rate-label").textContent = Number(settings.ttsRate).toFixed(2) + "x";
+  document.getElementById("tts-api-key").value = settings.geminiApiKey || "";
+  document.getElementById("tts-gemini-voice").value = settings.geminiVoice || "Kore";
+  document.getElementById("tts-gemini-opts").classList.toggle("hidden", settings.ttsEngine !== "gemini");
+  document.getElementById("tts-browser-opts").classList.toggle("hidden", settings.ttsEngine === "gemini");
+  updateTtsDiag();
+}
+
+function onTtsSettingChange() {
+  const checked = document.querySelector('input[name="tts-engine"]:checked');
+  settings.ttsEngine = checked ? checked.value : "browser";
+  settings.ttsRate = parseFloat(document.getElementById("tts-rate").value) || 0.95;
+  settings.geminiApiKey = document.getElementById("tts-api-key").value.trim();
+  settings.geminiVoice = document.getElementById("tts-gemini-voice").value;
+  saveSettings();
+  renderSettingsUI();
+}
+
+function createBackupPayload() {
+  return JSON.stringify({
+    app: "etymology-master-pwa",
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    progress: progressMap,
+    customRoots: customRoots,
+    customWords: customWords,
+    sheetCsvUrl: settings.sheetCsvUrl || ""
+  }, null, 2);
+}
+
+function copyBackupJson() {
+  const text = createBackupPayload();
+  const ta = document.getElementById("restore-textarea");
+  const prevVal = ta.value;
+  ta.value = text;
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  try {
+    document.execCommand("copy");
+    showToast("バックアップデータをコピーしました！");
+  } catch (e) {
+    showToast("テキスト欄から手動でコピーしてください");
+  }
+  ta.value = prevVal;
+}
+
+function downloadBackupJson() {
+  const blob = new Blob([createBackupPayload()], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `etymology-master-backup-${getTodayStr()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("バックアップファイル(.json)を保存しました");
+}
+
+function applyBackupData(raw) {
+  const parsed = JSON.parse(raw);
+  if (!parsed || typeof parsed !== "object") throw new Error("JSON形式が不正です");
+
+  const incomingProgress = parsed.progress || parsed.srs || (parsed.app ? {} : parsed);
+  if (incomingProgress && typeof incomingProgress === "object" && !Array.isArray(incomingProgress)) {
+    const allWordMap = new Map(getAllWords().map(w => [w.id, wordKey(w)]));
+    Object.entries(incomingProgress).forEach(([k, val]) => {
+      if (!val || typeof val !== "object") return;
+      const targetKey = allWordMap.get(k) || k.toLowerCase();
+      progressMap[targetKey] = {
+        interval: Number(val.interval ?? val.days ?? 0),
+        baseInterval: Number(val.baseInterval ?? val.interval ?? val.days ?? 0),
+        nextReview: val.nextReview || val.nextReviewDate || getTodayStr(),
+        reps: Number(val.reps ?? val.streak ?? 1),
+        lapses: Number(val.lapses ?? 0),
+        lastReviewed: val.lastReviewed || val.lastDate || getTodayStr()
+      };
+    });
+  }
+
+  if (Array.isArray(parsed.customRoots)) {
+    const existR = new Set(getAllRoots().map(r => r.id));
+    parsed.customRoots.forEach(r => {
+      if (r && r.id && !existR.has(r.id)) { customRoots.push(r); existR.add(r.id); }
+    });
+  }
+  if (Array.isArray(parsed.customWords)) {
+    const existW = new Set(getAllWords().map(w => w.word.toLowerCase()));
+    parsed.customWords.forEach(w => {
+      if (w && w.word && !existW.has(w.word.toLowerCase())) { customWords.push(w); existW.add(w.word.toLowerCase()); }
+    });
+  }
+  if (typeof parsed.sheetCsvUrl === "string" && parsed.sheetCsvUrl.trim()) {
+    settings.sheetCsvUrl = parsed.sheetCsvUrl.trim();
+    saveSettings();
+  }
+
+  saveProgress();
+  saveCustomData();
+  showToast("データを復元しました！");
+  showView("home");
+}
+
+function restoreFromFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try { applyBackupData(String(e.target.result || "")); }
+    catch(err) { showToast("復元エラー: ファイル形式を確認してください"); }
+  };
+  reader.readAsText(file, "UTF-8");
+  event.target.value = "";
+}
+
+function restoreFromText() {
+  const raw = document.getElementById("restore-textarea").value.trim();
+  if (!raw) { showToast("JSONデータを貼り付けてください"); return; }
+  try {
+    applyBackupData(raw);
+    document.getElementById("restore-textarea").value = "";
+  } catch(err) {
+    showToast("復元エラー: JSON形式を確認してください");
+  }
+}
+
+function openResetModal() { document.getElementById("modal-reset").classList.remove("hidden"); }
+function closeResetModal() { document.getElementById("modal-reset").classList.add("hidden"); }
+function executeResetProgress() {
+  progressMap = {};
+  saveProgress();
+  closeResetModal();
+  showToast("学習履歴をリセットしました");
+  showView("home");
+}
+
+// =========================================================================
+// 9. ヘルパー ＆ 初期化
+// =========================================================================
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+function escapeJs(s) {
+  return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, '\\"');
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  loadAllData();
+  updateMuteIcon();
+  if ("speechSynthesis" in window) {
+    refreshBrowserVoices();
+    window.speechSynthesis.onvoiceschanged = refreshBrowserVoices;
+  }
+  showView("home");
+  // スプレッドシートURLが登録済みなら起動時にバックグラウンド自動同期
+  if (settings.sheetCsvUrl) {
+    syncFromSheet(true);
+  }
+});
+</script>
+</body>
+</html>
